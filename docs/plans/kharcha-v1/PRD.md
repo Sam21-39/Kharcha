@@ -194,6 +194,7 @@ Only items that are material, hard to reverse, or touch security or data. Each h
 - **Q4 (accounts).** Is the paid Apple Developer account ready, and what is the Team ID? App Groups, the widget and TestFlight need it in M0. Also: minimum iOS 26.0 is assumed (both phones are current). Say so if either phone runs an older iOS.
 - **Q5 (data).** Monthly budgets for Family Support, Travel/Gifts/Festivals and Other. They total ₹5,000 in the designs but the split is not shown. Default: 0 each until supplied.
 - **Q6 (cloud).** Confirm that cloud migrations are applied by hand at the M3 gate rather than by CI, and name the Supabase region. Default: by hand, `ap-south-1` (Mumbai).
+- **Note (M3 backend review).** The cloud project must be Google-only (email, phone, anonymous sign-up off); the invite-code attempt caps rely on it. v1 has no member removal: a joined partner stays until their account is deleted. See `backend-notes.md`.
 - **Q7 (copy).** The delete alert says "This can't be undone" and is followed by an Undo toast. Change the alert to "You can undo this right after." or remove the Undo? Default: keep Undo, fix the alert copy.
 - **Q8 (confirm cuts).** Section 4 drops background sync, the crash-reporting SDK, the account-deletion function, patrol and Android scaffolding from the spec. Say which, if any, should come back.
 - **Q10 (insights).** The design board shows the donut as 3 slices plus Other; PRD §7 M2 exit 5 and F7 say 4 plus Other, which the build follows. Confirm 4 plus Other, or change to 3.

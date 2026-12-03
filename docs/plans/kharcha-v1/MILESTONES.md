@@ -127,6 +127,10 @@ Exit checks: PRD §7 M3, items 1–6.
 
 M3-T14 changes a cloud database and is done only with the user present.
 
+M3-T14 checklist, hard condition: the cloud project is Google-only. Before `db push`, in the dashboard
+Authentication, disable email, phone and anonymous sign-up (and manual linking); only the Google provider
+stays on. Recheck after every project settings change. The join_household caps assume accounts are costly to mint.
+
 ---
 
 ## M4 — Sheets and CSV (2 weeks)
