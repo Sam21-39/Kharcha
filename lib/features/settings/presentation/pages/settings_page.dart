@@ -209,6 +209,16 @@ class _SettingsView extends StatelessWidget {
                   ),
                 ],
               ),
+              KFormList(
+                header: 'About',
+                children: [
+                  KFormRow(
+                    label: 'Sync diagnostics',
+                    chevron: true,
+                    onTap: () => unawaited(context.push(Routes.diagnostics)),
+                  ),
+                ],
+              ),
               const SizedBox(height: KSpace.s6),
             ],
           ),

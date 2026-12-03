@@ -17,7 +17,7 @@ import 'package:sqlite3/common.dart';
 
 part 'app_database.g.dart';
 
-/// Encrypted local store. Schema version 1.
+/// Encrypted local store. Schema version 2 (2 added `sync_log`).
 @DriftDatabase(
   tables: [
     Categories,
@@ -26,6 +26,7 @@ part 'app_database.g.dart';
     Outbox,
     SyncState,
     LocalProfile,
+    SyncLog,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -71,7 +72,15 @@ class AppDatabase extends _$AppDatabase {
   final bool recoveredFromUnreadable;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(syncLog);
+    },
+  );
 
   /// Opens `<Application Support>/kharcha.db` (or [directory]) with the key
   /// from [keys]. A file that is not a database under that key (SQLite result

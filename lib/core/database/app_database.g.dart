@@ -4159,6 +4159,471 @@ class LocalProfileCompanion extends UpdateCompanion<LocalProfileRow> {
   }
 }
 
+class $SyncLogTable extends SyncLog with TableInfo<$SyncLogTable, SyncLogRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncLogTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _outcomeMeta = const VerificationMeta(
+    'outcome',
+  );
+  @override
+  late final GeneratedColumn<String> outcome = GeneratedColumn<String>(
+    'outcome',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pendingBeforeMeta = const VerificationMeta(
+    'pendingBefore',
+  );
+  @override
+  late final GeneratedColumn<int> pendingBefore = GeneratedColumn<int>(
+    'pending_before',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pendingAfterMeta = const VerificationMeta(
+    'pendingAfter',
+  );
+  @override
+  late final GeneratedColumn<int> pendingAfter = GeneratedColumn<int>(
+    'pending_after',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _errorCodeMeta = const VerificationMeta(
+    'errorCode',
+  );
+  @override
+  late final GeneratedColumn<String> errorCode = GeneratedColumn<String>(
+    'error_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    at,
+    kind,
+    outcome,
+    pendingBefore,
+    pendingAfter,
+    errorCode,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_log';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncLogRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('outcome')) {
+      context.handle(
+        _outcomeMeta,
+        outcome.isAcceptableOrUnknown(data['outcome']!, _outcomeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_outcomeMeta);
+    }
+    if (data.containsKey('pending_before')) {
+      context.handle(
+        _pendingBeforeMeta,
+        pendingBefore.isAcceptableOrUnknown(
+          data['pending_before']!,
+          _pendingBeforeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pendingBeforeMeta);
+    }
+    if (data.containsKey('pending_after')) {
+      context.handle(
+        _pendingAfterMeta,
+        pendingAfter.isAcceptableOrUnknown(
+          data['pending_after']!,
+          _pendingAfterMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_pendingAfterMeta);
+    }
+    if (data.containsKey('error_code')) {
+      context.handle(
+        _errorCodeMeta,
+        errorCode.isAcceptableOrUnknown(data['error_code']!, _errorCodeMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SyncLogRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncLogRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      outcome: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}outcome'],
+      )!,
+      pendingBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pending_before'],
+      )!,
+      pendingAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pending_after'],
+      )!,
+      errorCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}error_code'],
+      ),
+    );
+  }
+
+  @override
+  $SyncLogTable createAlias(String alias) {
+    return $SyncLogTable(attachedDatabase, alias);
+  }
+}
+
+class SyncLogRow extends DataClass implements Insertable<SyncLogRow> {
+  final int id;
+  final DateTime at;
+
+  /// `sync`, `push` or `pull`.
+  final String kind;
+
+  /// A `SyncOutcome` name, or `error` for an unexpected throw.
+  final String outcome;
+
+  /// Outbox rows waiting before and after the run.
+  final int pendingBefore;
+  final int pendingAfter;
+
+  /// Exception type for `error`, else null.
+  final String? errorCode;
+  const SyncLogRow({
+    required this.id,
+    required this.at,
+    required this.kind,
+    required this.outcome,
+    required this.pendingBefore,
+    required this.pendingAfter,
+    this.errorCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['kind'] = Variable<String>(kind);
+    map['outcome'] = Variable<String>(outcome);
+    map['pending_before'] = Variable<int>(pendingBefore);
+    map['pending_after'] = Variable<int>(pendingAfter);
+    if (!nullToAbsent || errorCode != null) {
+      map['error_code'] = Variable<String>(errorCode);
+    }
+    return map;
+  }
+
+  SyncLogCompanion toCompanion(bool nullToAbsent) {
+    return SyncLogCompanion(
+      id: Value(id),
+      at: Value(at),
+      kind: Value(kind),
+      outcome: Value(outcome),
+      pendingBefore: Value(pendingBefore),
+      pendingAfter: Value(pendingAfter),
+      errorCode: errorCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(errorCode),
+    );
+  }
+
+  factory SyncLogRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncLogRow(
+      id: serializer.fromJson<int>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      kind: serializer.fromJson<String>(json['kind']),
+      outcome: serializer.fromJson<String>(json['outcome']),
+      pendingBefore: serializer.fromJson<int>(json['pendingBefore']),
+      pendingAfter: serializer.fromJson<int>(json['pendingAfter']),
+      errorCode: serializer.fromJson<String?>(json['errorCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'kind': serializer.toJson<String>(kind),
+      'outcome': serializer.toJson<String>(outcome),
+      'pendingBefore': serializer.toJson<int>(pendingBefore),
+      'pendingAfter': serializer.toJson<int>(pendingAfter),
+      'errorCode': serializer.toJson<String?>(errorCode),
+    };
+  }
+
+  SyncLogRow copyWith({
+    int? id,
+    DateTime? at,
+    String? kind,
+    String? outcome,
+    int? pendingBefore,
+    int? pendingAfter,
+    Value<String?> errorCode = const Value.absent(),
+  }) => SyncLogRow(
+    id: id ?? this.id,
+    at: at ?? this.at,
+    kind: kind ?? this.kind,
+    outcome: outcome ?? this.outcome,
+    pendingBefore: pendingBefore ?? this.pendingBefore,
+    pendingAfter: pendingAfter ?? this.pendingAfter,
+    errorCode: errorCode.present ? errorCode.value : this.errorCode,
+  );
+  SyncLogRow copyWithCompanion(SyncLogCompanion data) {
+    return SyncLogRow(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      outcome: data.outcome.present ? data.outcome.value : this.outcome,
+      pendingBefore: data.pendingBefore.present
+          ? data.pendingBefore.value
+          : this.pendingBefore,
+      pendingAfter: data.pendingAfter.present
+          ? data.pendingAfter.value
+          : this.pendingAfter,
+      errorCode: data.errorCode.present ? data.errorCode.value : this.errorCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncLogRow(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('kind: $kind, ')
+          ..write('outcome: $outcome, ')
+          ..write('pendingBefore: $pendingBefore, ')
+          ..write('pendingAfter: $pendingAfter, ')
+          ..write('errorCode: $errorCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    at,
+    kind,
+    outcome,
+    pendingBefore,
+    pendingAfter,
+    errorCode,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncLogRow &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.kind == this.kind &&
+          other.outcome == this.outcome &&
+          other.pendingBefore == this.pendingBefore &&
+          other.pendingAfter == this.pendingAfter &&
+          other.errorCode == this.errorCode);
+}
+
+class SyncLogCompanion extends UpdateCompanion<SyncLogRow> {
+  final Value<int> id;
+  final Value<DateTime> at;
+  final Value<String> kind;
+  final Value<String> outcome;
+  final Value<int> pendingBefore;
+  final Value<int> pendingAfter;
+  final Value<String?> errorCode;
+  const SyncLogCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.outcome = const Value.absent(),
+    this.pendingBefore = const Value.absent(),
+    this.pendingAfter = const Value.absent(),
+    this.errorCode = const Value.absent(),
+  });
+  SyncLogCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime at,
+    required String kind,
+    required String outcome,
+    required int pendingBefore,
+    required int pendingAfter,
+    this.errorCode = const Value.absent(),
+  }) : at = Value(at),
+       kind = Value(kind),
+       outcome = Value(outcome),
+       pendingBefore = Value(pendingBefore),
+       pendingAfter = Value(pendingAfter);
+  static Insertable<SyncLogRow> custom({
+    Expression<int>? id,
+    Expression<DateTime>? at,
+    Expression<String>? kind,
+    Expression<String>? outcome,
+    Expression<int>? pendingBefore,
+    Expression<int>? pendingAfter,
+    Expression<String>? errorCode,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (kind != null) 'kind': kind,
+      if (outcome != null) 'outcome': outcome,
+      if (pendingBefore != null) 'pending_before': pendingBefore,
+      if (pendingAfter != null) 'pending_after': pendingAfter,
+      if (errorCode != null) 'error_code': errorCode,
+    });
+  }
+
+  SyncLogCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? at,
+    Value<String>? kind,
+    Value<String>? outcome,
+    Value<int>? pendingBefore,
+    Value<int>? pendingAfter,
+    Value<String?>? errorCode,
+  }) {
+    return SyncLogCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      kind: kind ?? this.kind,
+      outcome: outcome ?? this.outcome,
+      pendingBefore: pendingBefore ?? this.pendingBefore,
+      pendingAfter: pendingAfter ?? this.pendingAfter,
+      errorCode: errorCode ?? this.errorCode,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (outcome.present) {
+      map['outcome'] = Variable<String>(outcome.value);
+    }
+    if (pendingBefore.present) {
+      map['pending_before'] = Variable<int>(pendingBefore.value);
+    }
+    if (pendingAfter.present) {
+      map['pending_after'] = Variable<int>(pendingAfter.value);
+    }
+    if (errorCode.present) {
+      map['error_code'] = Variable<String>(errorCode.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncLogCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('kind: $kind, ')
+          ..write('outcome: $outcome, ')
+          ..write('pendingBefore: $pendingBefore, ')
+          ..write('pendingAfter: $pendingAfter, ')
+          ..write('errorCode: $errorCode')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -4168,6 +4633,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncStateTable syncState = $SyncStateTable(this);
   late final $LocalProfileTable localProfile = $LocalProfileTable(this);
+  late final $SyncLogTable syncLog = $SyncLogTable(this);
   late final Index entriesHouseholdMonth = Index(
     'entries_household_month',
     'CREATE INDEX entries_household_month ON entries (household_id, occurred_on)',
@@ -4195,6 +4661,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     outbox,
     syncState,
     localProfile,
+    syncLog,
     entriesHouseholdMonth,
     entriesOccurredOn,
     entriesRecurringRule,
@@ -6214,6 +6681,246 @@ typedef $$LocalProfileTableProcessedTableManager =
       LocalProfileRow,
       PrefetchHooks Function()
     >;
+typedef $$SyncLogTableCreateCompanionBuilder = SyncLogCompanion Function({
+  Value<int> id,
+  required DateTime at,
+  required String kind,
+  required String outcome,
+  required int pendingBefore,
+  required int pendingAfter,
+  Value<String?> errorCode,
+});
+typedef $$SyncLogTableUpdateCompanionBuilder = SyncLogCompanion Function({
+  Value<int> id,
+  Value<DateTime> at,
+  Value<String> kind,
+  Value<String> outcome,
+  Value<int> pendingBefore,
+  Value<int> pendingAfter,
+  Value<String?> errorCode,
+});
+
+class $$SyncLogTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncLogTable> {
+  $$SyncLogTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pendingBefore => $composableBuilder(
+    column: $table.pendingBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pendingAfter => $composableBuilder(
+    column: $table.pendingAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get errorCode => $composableBuilder(
+    column: $table.errorCode,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncLogTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncLogTable> {
+  $$SyncLogTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get at => $composableBuilder(
+    column: $table.at,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get outcome => $composableBuilder(
+    column: $table.outcome,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pendingBefore => $composableBuilder(
+    column: $table.pendingBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pendingAfter => $composableBuilder(
+    column: $table.pendingAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get errorCode => $composableBuilder(
+    column: $table.errorCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncLogTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncLogTable> {
+  $$SyncLogTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get at =>
+      $composableBuilder(column: $table.at, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get outcome =>
+      $composableBuilder(column: $table.outcome, builder: (column) => column);
+
+  GeneratedColumn<int> get pendingBefore => $composableBuilder(
+    column: $table.pendingBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pendingAfter => $composableBuilder(
+    column: $table.pendingAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get errorCode =>
+      $composableBuilder(column: $table.errorCode, builder: (column) => column);
+}
+
+class $$SyncLogTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncLogTable,
+          SyncLogRow,
+          $$SyncLogTableFilterComposer,
+          $$SyncLogTableOrderingComposer,
+          $$SyncLogTableAnnotationComposer,
+          $$SyncLogTableCreateCompanionBuilder,
+          $$SyncLogTableUpdateCompanionBuilder,
+          (
+            SyncLogRow,
+            BaseReferences<_$AppDatabase, $SyncLogTable, SyncLogRow>,
+          ),
+          SyncLogRow,
+          PrefetchHooks Function()
+        > {
+  $$SyncLogTableTableManager(_$AppDatabase db, $SyncLogTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncLogTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncLogTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncLogTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<DateTime> at = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> outcome = const Value.absent(),
+                Value<int> pendingBefore = const Value.absent(),
+                Value<int> pendingAfter = const Value.absent(),
+                Value<String?> errorCode = const Value.absent(),
+              }) => SyncLogCompanion(
+                id: id,
+                at: at,
+                kind: kind,
+                outcome: outcome,
+                pendingBefore: pendingBefore,
+                pendingAfter: pendingAfter,
+                errorCode: errorCode,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required DateTime at,
+                required String kind,
+                required String outcome,
+                required int pendingBefore,
+                required int pendingAfter,
+                Value<String?> errorCode = const Value.absent(),
+              }) => SyncLogCompanion.insert(
+                id: id,
+                at: at,
+                kind: kind,
+                outcome: outcome,
+                pendingBefore: pendingBefore,
+                pendingAfter: pendingAfter,
+                errorCode: errorCode,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncLogTable, SyncLogRow>(table),
+                  BaseReferences<_$AppDatabase, $SyncLogTable, SyncLogRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncLogTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncLogTable,
+      SyncLogRow,
+      $$SyncLogTableFilterComposer,
+      $$SyncLogTableOrderingComposer,
+      $$SyncLogTableAnnotationComposer,
+      $$SyncLogTableCreateCompanionBuilder,
+      $$SyncLogTableUpdateCompanionBuilder,
+      (SyncLogRow, BaseReferences<_$AppDatabase, $SyncLogTable, SyncLogRow>),
+      SyncLogRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -6230,4 +6937,6 @@ class $AppDatabaseManager {
       $$SyncStateTableTableManager(_db, _db.syncState);
   $$LocalProfileTableTableManager get localProfile =>
       $$LocalProfileTableTableManager(_db, _db.localProfile);
+  $$SyncLogTableTableManager get syncLog =>
+      $$SyncLogTableTableManager(_db, _db.syncLog);
 }

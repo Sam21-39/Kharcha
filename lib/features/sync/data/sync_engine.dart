@@ -65,6 +65,10 @@ class SyncEngine {
   final Clock _clock;
   final Future<void> Function(Duration) _sleep;
 
+  /// The server's reason for the last rejected batch (a code such as
+  /// `invalid_category`, no row contents); null after a run with none.
+  String? lastRejected;
+
   late final Map<String, TableInfo<Table, dynamic>> _tables = {
     'categories': _db.categories,
     'recurring_rules': _db.recurringRules,
@@ -75,6 +79,7 @@ class SyncEngine {
   /// rejected push still pulls: the batch stays queued, but the other phone's
   /// rows must not wait on it. Returns the worse of the two outcomes.
   Future<SyncOutcome> sync() async {
+    lastRejected = null;
     final pushed = await push();
     if (pushed == SyncOutcome.network || pushed == SyncOutcome.authExpired) {
       return pushed;
@@ -139,7 +144,8 @@ class SyncEngine {
       }
     } on SyncAuthException {
       return SyncOutcome.authExpired;
-    } on SyncRejectedException {
+    } on SyncRejectedException catch (e) {
+      lastRejected = e.message;
       return SyncOutcome.rejected;
     } on SyncNetworkException {
       await _db.customUpdate(
@@ -230,7 +236,8 @@ class SyncEngine {
       }
     } on SyncAuthException {
       return SyncOutcome.authExpired;
-    } on SyncRejectedException {
+    } on SyncRejectedException catch (e) {
+      lastRejected = e.message;
       return SyncOutcome.rejected;
     } on SyncNetworkException {
       return SyncOutcome.network;

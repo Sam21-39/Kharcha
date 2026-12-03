@@ -25,6 +25,7 @@ import 'package:kharcha/features/recurring/presentation/pages/recurring_page.dar
 import 'package:kharcha/features/recurring/presentation/widgets/recurring_edit_sheet.dart';
 import 'package:kharcha/features/settings/presentation/pages/settings_page.dart';
 import 'package:kharcha/features/settle_up/presentation/pages/settle_up_page.dart';
+import 'package:kharcha/features/sync/presentation/pages/diagnostics_page.dart';
 
 GoRoute _tab(
   String path,
@@ -126,6 +127,10 @@ GoRouter buildRouter(
               GoRoute(
                 path: 'categories',
                 builder: (context, state) => const CategoriesPage(),
+              ),
+              GoRoute(
+                path: 'diagnostics',
+                builder: (context, state) => const DiagnosticsPage(),
               ),
             ]),
           ],

@@ -4,6 +4,7 @@ import 'package:kharcha/core/database/app_database.dart';
 import 'package:kharcha/core/database/key_store.dart';
 import 'package:kharcha/core/database/synced_writer.dart';
 import 'package:kharcha/core/ids/id_generator.dart';
+import 'package:kharcha/core/logging/sync_log.dart';
 import 'package:kharcha/core/share/file_sharer.dart';
 import 'package:kharcha/features/categories/data/categories_dao.dart';
 import 'package:kharcha/features/categories/data/categories_repository_impl.dart';
@@ -17,6 +18,9 @@ import 'package:kharcha/features/household/domain/profile_repository.dart';
 import 'package:kharcha/features/recurring/data/recurring_dao.dart';
 import 'package:kharcha/features/recurring/data/recurring_repository_impl.dart';
 import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
+import 'package:kharcha/features/sync/data/sync_engine.dart';
+import 'package:kharcha/features/sync/data/unconfigured_sync_gateway.dart';
+import 'package:kharcha/features/sync/domain/sync_gateway.dart';
 
 /// Objects the container cannot build itself. [AppDatabase] is not here: it
 /// opens asynchronously, so `bootstrap` registers it before first use.
@@ -65,4 +69,22 @@ abstract class RegisterModule {
   @lazySingleton
   ProfileRepository profileRepository(AppDatabase db, IdGenerator ids) =>
       ProfileRepositoryImpl(ProfileDao(db), ids);
+
+  /// The server side of sync.
+  // ponytail: M3-T11 swaps in SupabaseSyncGateway once sign-in exists.
+  @lazySingleton
+  SyncGateway get syncGateway => const UnconfiguredSyncGateway();
+
+  /// Push and pull.
+  @lazySingleton
+  SyncEngine syncEngine(
+    AppDatabase db,
+    SyncGateway gateway,
+    SyncedWriter writer,
+    Clock clock,
+  ) => SyncEngine(db, gateway, writer, clock);
+
+  /// The `sync_log` ring buffer.
+  @lazySingleton
+  SyncLogger syncLogger(AppDatabase db, Clock clock) => SyncLogger(db, clock);
 }

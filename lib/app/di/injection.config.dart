@@ -19,6 +19,7 @@ import 'package:kharcha/core/database/app_database.dart' as _i247;
 import 'package:kharcha/core/database/key_store.dart' as _i586;
 import 'package:kharcha/core/database/synced_writer.dart' as _i357;
 import 'package:kharcha/core/ids/id_generator.dart' as _i266;
+import 'package:kharcha/core/logging/sync_log.dart' as _i102;
 import 'package:kharcha/core/share/file_sharer.dart' as _i195;
 import 'package:kharcha/core/time/day_ticker.dart' as _i660;
 import 'package:kharcha/core/toast/toast_cubit.dart' as _i115;
@@ -58,6 +59,11 @@ import 'package:kharcha/features/settings/presentation/cubit/settings_cubit.dart
     as _i447;
 import 'package:kharcha/features/settle_up/presentation/cubit/settle_up_cubit.dart'
     as _i496;
+import 'package:kharcha/features/sync/data/sync_engine.dart' as _i258;
+import 'package:kharcha/features/sync/domain/sync_availability.dart' as _i1034;
+import 'package:kharcha/features/sync/domain/sync_gateway.dart' as _i95;
+import 'package:kharcha/features/sync/presentation/cubit/sync_cubit.dart'
+    as _i308;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -72,13 +78,19 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i586.KeyStore>(() => registerModule.keyStore);
     gh.lazySingleton<_i195.FileSharer>(() => registerModule.fileSharer);
     gh.lazySingleton<_i266.IdGenerator>(() => registerModule.ids);
+    gh.lazySingleton<_i95.SyncGateway>(() => registerModule.syncGateway);
     gh.lazySingleton<_i660.DayTicker>(() => _i660.DayTicker());
     gh.lazySingleton<_i115.ToastCubit>(() => _i115.ToastCubit());
+    gh.lazySingleton<_i1034.SyncAvailability>(() => _i1034.SyncAvailability());
     gh.lazySingleton<_i74.ProfileRepository>(
       () => registerModule.profileRepository(
         gh<_i247.AppDatabase>(),
         gh<_i266.IdGenerator>(),
       ),
+    );
+    gh.lazySingleton<_i102.SyncLogger>(
+      () =>
+          registerModule.syncLogger(gh<_i247.AppDatabase>(), gh<_i454.Clock>()),
     );
     gh.factory<_i461.HouseholdCubit>(
       () => _i461.HouseholdCubit(
@@ -88,6 +100,14 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i357.SyncedWriter>(
       () => registerModule.syncedWriter(gh<_i247.AppDatabase>()),
+    );
+    gh.lazySingleton<_i258.SyncEngine>(
+      () => registerModule.syncEngine(
+        gh<_i247.AppDatabase>(),
+        gh<_i95.SyncGateway>(),
+        gh<_i357.SyncedWriter>(),
+        gh<_i454.Clock>(),
+      ),
     );
     gh.lazySingleton<_i878.EntriesRepository>(
       () => registerModule.entriesRepository(
@@ -214,6 +234,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i266.IdGenerator>(),
         gh<_i115.ToastCubit>(),
         gh<_i454.Clock>(),
+      ),
+    );
+    gh.lazySingleton<_i308.SyncCubit>(
+      () => _i308.SyncCubit(
+        gh<_i258.SyncEngine>(),
+        gh<_i95.SyncGateway>(),
+        gh<_i1034.SyncAvailability>(),
+        gh<_i247.AppDatabase>(),
+        gh<_i102.SyncLogger>(),
+        gh<_i943.GenerateRecurring>(),
+        gh<_i454.Clock>(),
+        gh<_i115.ToastCubit>(),
       ),
     );
     gh.factory<_i678.AddEntryBloc>(

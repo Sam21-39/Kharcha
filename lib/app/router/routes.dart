@@ -48,6 +48,9 @@ abstract final class Routes {
   /// Category management, from Settings.
   static const categories = '/settings/categories';
 
+  /// Sync diagnostics, from Settings.
+  static const diagnostics = '/settings/diagnostics';
+
   /// Add sheet.
   static const add = '/add';
 

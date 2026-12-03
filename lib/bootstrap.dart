@@ -18,6 +18,7 @@ import 'package:kharcha/core/time/day_ticker.dart';
 import 'package:kharcha/core/toast/toast_cubit.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
 import 'package:kharcha/features/recurring/domain/use_cases/generate_recurring.dart';
+import 'package:kharcha/features/sync/presentation/cubit/sync_cubit.dart';
 
 /// Shared entry for both flavors.
 ///
@@ -49,6 +50,8 @@ Future<void> bootstrap(Env env) async {
   );
   await recurring.runNow();
   recurring.start();
+  // Idle until sign-in and a household exist (SyncAvailability).
+  unawaited(getIt<SyncCubit>().start());
 
   final router = buildRouter(getIt<AppState>());
   runApp(App(router: router, toasts: getIt<ToastCubit>()));
