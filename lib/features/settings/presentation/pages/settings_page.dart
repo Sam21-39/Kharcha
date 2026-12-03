@@ -137,7 +137,11 @@ class _SettingsView extends StatelessWidget {
                     leading: _glyphTile(context, KIcons.adjustmentsHorizontal),
                     label: 'Budgets',
                     value: formatInrWhole(s.budgetTotal),
-                    enabled: false,
+                    chevron: true,
+                    // Budgets lives under Home (/home/budgets): go switches
+                    // to that tab, and its back button returns to Home.
+                    onTap: () =>
+                        unawaited(context.push(Routes.settingsBudgets)),
                   ),
                   KFormRow(
                     leading: _glyphTile(context, KIcons.arrowPathRoundedSquare),

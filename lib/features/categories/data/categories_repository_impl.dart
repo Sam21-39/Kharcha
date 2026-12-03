@@ -1,5 +1,6 @@
 import 'package:kharcha/core/database/app_database.dart';
 import 'package:kharcha/core/database/synced_writer.dart';
+import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/features/categories/data/categories_dao.dart';
 import 'package:kharcha/features/categories/data/category_mapper.dart';
 import 'package:kharcha/features/categories/domain/categories_repository.dart';
@@ -33,4 +34,22 @@ class CategoriesRepositoryImpl implements CategoriesRepository {
     categoryToCompanion(category),
     category.id,
   );
+
+  @override
+  Future<void> upsertAll(List<Category> categories) =>
+      _db.transaction(() async {
+        for (final c in categories) {
+          await upsert(c);
+        }
+      });
+
+  @override
+  Future<void> setBudgets(Map<String, Paise> budgets) =>
+      _db.transaction(() async {
+        for (final MapEntry(:key, :value) in budgets.entries) {
+          final row = await _dao.liveById(key);
+          if (row == null) continue;
+          await upsert(categoryFromRow(row).copyWith(monthlyBudget: value));
+        }
+      });
 }

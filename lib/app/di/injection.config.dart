@@ -23,6 +23,8 @@ import 'package:kharcha/core/share/file_sharer.dart' as _i195;
 import 'package:kharcha/core/toast/toast_cubit.dart' as _i115;
 import 'package:kharcha/features/activity/presentation/bloc/activity_bloc.dart'
     as _i732;
+import 'package:kharcha/features/budgets/presentation/cubit/budgets_cubit.dart'
+    as _i634;
 import 'package:kharcha/features/categories/domain/categories_repository.dart'
     as _i568;
 import 'package:kharcha/features/categories/presentation/cubit/categories_cubit.dart'
@@ -45,6 +47,8 @@ import 'package:kharcha/features/onboarding/presentation/cubit/onboarding_cubit.
     as _i206;
 import 'package:kharcha/features/settings/presentation/cubit/settings_cubit.dart'
     as _i447;
+import 'package:kharcha/features/settle_up/presentation/cubit/settle_up_cubit.dart'
+    as _i496;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
@@ -103,6 +107,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i115.ToastCubit>(),
       ),
     );
+    gh.factory<_i634.BudgetsCubit>(
+      () => _i634.BudgetsCubit(
+        gh<_i568.CategoriesRepository>(),
+        gh<_i878.EntriesRepository>(),
+        gh<_i115.ToastCubit>(),
+        gh<_i454.Clock>(),
+      ),
+    );
     gh.factory<_i732.ActivityBloc>(
       () => _i732.ActivityBloc(
         gh<_i878.EntriesRepository>(),
@@ -143,6 +155,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i74.ProfileRepository>(),
         gh<_i568.CategoriesRepository>(),
         gh<_i115.ToastCubit>(),
+      ),
+    );
+    gh.factory<_i496.SettleUpCubit>(
+      () => _i496.SettleUpCubit(
+        gh<_i878.EntriesRepository>(),
+        gh<_i568.CategoriesRepository>(),
+        gh<_i74.ProfileRepository>(),
+        gh<_i266.IdGenerator>(),
+        gh<_i115.ToastCubit>(),
+        gh<_i454.Clock>(),
       ),
     );
     gh.factoryParam<_i953.EditEntryCubit, String, dynamic>(

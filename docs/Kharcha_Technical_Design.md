@@ -696,7 +696,7 @@ MonthSummary computeMonthSummary({
       okPerDay: daysLeft > 0 && left > Paise.zero ? left ~/ daysLeft : Paise.zero, status: status);
 }
 
-// Settle up — "For both" spends paid personally, split 50/50, minus transfers
+// Settle up — "For both" spends paid personally, split 50/50, plus transfers sent by A (minus those sent by B)
 SettleUp computeSettleUp(List<Entry> monthEntries) {
   var aPaid = Paise.zero, bPaid = Paise.zero, transfersAtoB = Paise.zero;
   for (final e in monthEntries) {
@@ -705,8 +705,9 @@ SettleUp computeSettleUp(List<Entry> monthEntries) {
     }
     if (e.kind == Kind.transfer) transfersAtoB += e.payer == Payer.a ? e.amount : -e.amount;
   }
-  // positive = B owes A
-  final balance = (aPaid - bPaid) ~/ 2 - transfersAtoB;
+  // positive = B owes A. Plus, not minus: a transfer is money sent by its payer,
+  // so the debtor paying the balance must net it to 0.
+  final balance = (aPaid - bPaid) ~/ 2 + transfersAtoB;
   return SettleUp(balance: balance, sharedTotal: aPaid + bPaid);
 }
 ```

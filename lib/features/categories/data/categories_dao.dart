@@ -17,4 +17,9 @@ class CategoriesDao {
           ..orderBy([(c) => OrderingTerm.asc(c.sortOrder)]))
         .watch();
   }
+
+  /// The live row [id], or null when missing or deleted.
+  Future<CategoryRow?> liveById(String id) => (_db.select(
+    _db.categories,
+  )..where((c) => c.id.equals(id) & c.deletedAt.isNull())).getSingleOrNull();
 }

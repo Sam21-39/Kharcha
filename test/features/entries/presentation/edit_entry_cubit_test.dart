@@ -5,6 +5,7 @@ import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/core/result/failure.dart';
 import 'package:kharcha/core/result/result.dart';
 import 'package:kharcha/core/toast/toast.dart';
+import 'package:kharcha/features/entries/domain/kind.dart';
 import 'package:kharcha/features/entries/domain/payer.dart';
 import 'package:kharcha/features/entries/presentation/cubit/edit_entry_cubit.dart';
 import 'package:kharcha/features/entries/presentation/cubit/edit_entry_state.dart';
@@ -101,6 +102,23 @@ void main() {
     expect(e.categoryId, cat.id);
     expect(e.payer, Payer.b);
     expect(e.amount, Paise.fromRupees(900));
+  });
+
+  test('a transfer is never saved, even with an edit forced in', () async {
+    await entriesRepo.create(
+      expense('settle', categoryId: 'x', rupees: 850).copyWith(
+        kind: Kind.transfer,
+        categoryId: null,
+        paymentMode: null,
+        payee: Payer.b,
+      ),
+    );
+    await open('settle');
+    cubit.setNote('hacked');
+    expect(cubit.state.canSave, isTrue);
+    await cubit.save();
+    expect(cubit.state.status, EditEntryStatus.ready);
+    expect((await entriesRepo.watchById('settle').first)!.note, isNull);
   });
 
   test('Save does nothing when nothing changed', () async {

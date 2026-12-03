@@ -13,6 +13,7 @@ import 'package:kharcha/features/categories/domain/categories_repository.dart';
 import 'package:kharcha/features/entries/domain/entries_repository.dart';
 import 'package:kharcha/features/entries/domain/entry.dart';
 import 'package:kharcha/features/entries/domain/entry_source.dart';
+import 'package:kharcha/features/entries/domain/kind.dart';
 import 'package:kharcha/features/household/domain/payer_names.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
 
@@ -96,6 +97,7 @@ class ActivityBloc extends Bloc<ActivityEvent, ActivityState> {
     ActivityEntryDuplicated event,
     Emitter<ActivityState> emit,
   ) async {
+    if (event.entry.kind == Kind.transfer) return;
     final copy = event.entry.copyWith(
       id: _ids.newId(),
       occurredOn: dateOnly(_clock.now()),

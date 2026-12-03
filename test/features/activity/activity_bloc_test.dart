@@ -171,6 +171,28 @@ void main() {
     await bloc.stream.firstWhere((s) => s.entries.length == 4);
   });
 
+  test('a transfer cannot be duplicated', () async {
+    await entriesRepo.create(
+      expense('settle', categoryId: 'x', rupees: 850).copyWith(
+        kind: Kind.transfer,
+        categoryId: null,
+        paymentMode: null,
+        payee: Payer.b,
+      ),
+    );
+    await bloc.stream.firstWhere((s) => s.entries.any((e) => e.id == 'settle'));
+    final transfer = bloc.state.entries.firstWhere((e) => e.id == 'settle');
+    bloc.add(ActivityEntryDuplicated(transfer));
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    expect(
+      (await entriesRepo.watchAll().first).where(
+        (e) => e.kind == Kind.transfer,
+      ),
+      hasLength(1),
+    );
+    expect(toasts.state, isNull);
+  });
+
   test('a day net is income minus spend', () {
     // 3 Dec spends 450 + 850; 1 Dec has only the salary.
     final days = {for (final d in bloc.state.days) d.day: d};

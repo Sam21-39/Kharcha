@@ -80,23 +80,32 @@ class KSummaryCard extends StatelessWidget {
               child: Semantics(
                 label: '$label, $hero',
                 excludeSemantics: true,
-                child: Text(hero, style: KText.amountLg.copyWith(color: ink)),
+                // Over budget the amount itself turns `negative` (HomeOver).
+                child: Text(
+                  hero,
+                  style: KText.amountLg.copyWith(
+                    color: s == KStatus.over
+                        ? KColors.negative.resolveFrom(context)
+                        : ink,
+                  ),
+                ),
               ),
             ),
             KProgressBar(value: progress, status: s ?? KStatus.onTrack),
             Padding(
               padding: const EdgeInsets.only(top: KSpace.s2),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              // Wraps to two lines at large text instead of overflowing.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: KSpace.s2,
+                runSpacing: KSpace.s1,
                 children: [
-                  Flexible(
-                    child: Text(
-                      detail,
-                      style: KText.footnote.copyWith(
-                        color: muted,
-                        fontFeatures: KText.amountMd.fontFeatures,
-                      ),
+                  Text(
+                    detail,
+                    style: KText.footnote.copyWith(
+                      color: muted,
+                      fontFeatures: KText.amountMd.fontFeatures,
                     ),
                   ),
                   if (s != null)
@@ -105,11 +114,13 @@ class KSummaryCard extends StatelessWidget {
                       spacing: KSpace.s1,
                       children: [
                         KIcon(s.icon, size: _statusIcon, color: s.color),
-                        Text(
-                          statusLabel ?? s.label,
-                          style: KText.footnote.copyWith(
-                            fontWeight: FontWeight.w600,
-                            color: s.color.resolveFrom(context),
+                        Flexible(
+                          child: Text(
+                            statusLabel ?? s.label,
+                            style: KText.footnote.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: s.color.resolveFrom(context),
+                            ),
                           ),
                         ),
                       ],

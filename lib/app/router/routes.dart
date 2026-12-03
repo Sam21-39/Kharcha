@@ -6,6 +6,15 @@ abstract final class Routes {
   /// Home tab.
   static const home = '/home';
 
+  /// Budgets, pushed from Home.
+  static const budgets = '/home/budgets';
+
+  /// Budget editor sheet.
+  static const budgetsEdit = '/home/budgets/edit';
+
+  /// Settle up, pushed from Home.
+  static const settleUp = '/home/settle-up';
+
   /// Activity tab.
   static const activity = '/activity';
 
@@ -29,6 +38,9 @@ abstract final class Routes {
 
   /// The two names, from Settings.
   static const household = '/settings/household';
+
+  /// Budgets, pushed from Settings.
+  static const settingsBudgets = '/settings/budgets';
 
   /// Category management, from Settings.
   static const categories = '/settings/categories';

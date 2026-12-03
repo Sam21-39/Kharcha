@@ -120,11 +120,11 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( MonthKey month,  DateTime today,  MonthSummary summary,  Paise budget,  List<BudgetLine> budgets,  List<Entry> recent,  List<Category> categories,  PayerNames names,  bool isEmpty)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( MonthKey month,  DateTime today,  MonthSummary summary,  Paise budget,  List<BudgetLine> budgets,  BudgetBanner? banner,  List<Entry> recent,  List<Category> categories,  PayerNames names,  bool isEmpty)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case HomeLoading() when loading != null:
 return loading();case HomeReady() when ready != null:
-return ready(_that.month,_that.today,_that.summary,_that.budget,_that.budgets,_that.recent,_that.categories,_that.names,_that.isEmpty);case _:
+return ready(_that.month,_that.today,_that.summary,_that.budget,_that.budgets,_that.banner,_that.recent,_that.categories,_that.names,_that.isEmpty);case _:
   return orElse();
 
 }
@@ -142,11 +142,11 @@ return ready(_that.month,_that.today,_that.summary,_that.budget,_that.budgets,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( MonthKey month,  DateTime today,  MonthSummary summary,  Paise budget,  List<BudgetLine> budgets,  List<Entry> recent,  List<Category> categories,  PayerNames names,  bool isEmpty)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( MonthKey month,  DateTime today,  MonthSummary summary,  Paise budget,  List<BudgetLine> budgets,  BudgetBanner? banner,  List<Entry> recent,  List<Category> categories,  PayerNames names,  bool isEmpty)  ready,}) {final _that = this;
 switch (_that) {
 case HomeLoading():
 return loading();case HomeReady():
-return ready(_that.month,_that.today,_that.summary,_that.budget,_that.budgets,_that.recent,_that.categories,_that.names,_that.isEmpty);}
+return ready(_that.month,_that.today,_that.summary,_that.budget,_that.budgets,_that.banner,_that.recent,_that.categories,_that.names,_that.isEmpty);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +160,11 @@ return ready(_that.month,_that.today,_that.summary,_that.budget,_that.budgets,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( MonthKey month,  DateTime today,  MonthSummary summary,  Paise budget,  List<BudgetLine> budgets,  List<Entry> recent,  List<Category> categories,  PayerNames names,  bool isEmpty)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( MonthKey month,  DateTime today,  MonthSummary summary,  Paise budget,  List<BudgetLine> budgets,  BudgetBanner? banner,  List<Entry> recent,  List<Category> categories,  PayerNames names,  bool isEmpty)?  ready,}) {final _that = this;
 switch (_that) {
 case HomeLoading() when loading != null:
 return loading();case HomeReady() when ready != null:
-return ready(_that.month,_that.today,_that.summary,_that.budget,_that.budgets,_that.recent,_that.categories,_that.names,_that.isEmpty);case _:
+return ready(_that.month,_that.today,_that.summary,_that.budget,_that.budgets,_that.banner,_that.recent,_that.categories,_that.names,_that.isEmpty);case _:
   return null;
 
 }
@@ -208,7 +208,7 @@ String toString() {
 
 
 class HomeReady implements HomeState {
-  const HomeReady({required this.month, required this.today, required this.summary, required this.budget, required  List<BudgetLine> budgets, required  List<Entry> recent, required  List<Category> categories, required this.names, required this.isEmpty}): _budgets = budgets,_recent = recent,_categories = categories;
+  const HomeReady({required this.month, required this.today, required this.summary, required this.budget, required  List<BudgetLine> budgets, required this.banner, required  List<Entry> recent, required  List<Category> categories, required this.names, required this.isEmpty}): _budgets = budgets,_recent = recent,_categories = categories;
   
 
  final  MonthKey month;
@@ -223,6 +223,8 @@ class HomeReady implements HomeState {
   return EqualUnmodifiableListView(_budgets);
 }
 
+/// The single banner (C18), or null.
+ final  BudgetBanner? banner;
 /// Today's entries in the current month, else the month's latest.
  final  List<Entry> _recent;
 /// Today's entries in the current month, else the month's latest.
@@ -255,18 +257,18 @@ $HomeReadyCopyWith<HomeReady> get copyWith => _$HomeReadyCopyWithImpl<HomeReady>
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeReady&&(identical(other.month, month) || other.month == month)&&(identical(other.today, today) || other.today == today)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.budget, budget) || other.budget == budget)&&const DeepCollectionEquality().equals(other.budgets, _budgets)&&const DeepCollectionEquality().equals(other.recent, _recent)&&const DeepCollectionEquality().equals(other.categories, _categories)&&(identical(other.names, names) || other.names == names)&&(identical(other.isEmpty, isEmpty) || other.isEmpty == isEmpty));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeReady&&(identical(other.month, month) || other.month == month)&&(identical(other.today, today) || other.today == today)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.budget, budget) || other.budget == budget)&&const DeepCollectionEquality().equals(other.budgets, _budgets)&&(identical(other.banner, banner) || other.banner == banner)&&const DeepCollectionEquality().equals(other.recent, _recent)&&const DeepCollectionEquality().equals(other.categories, _categories)&&(identical(other.names, names) || other.names == names)&&(identical(other.isEmpty, isEmpty) || other.isEmpty == isEmpty));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,month,today,summary,budget,const DeepCollectionEquality().hash(_budgets),const DeepCollectionEquality().hash(_recent),const DeepCollectionEquality().hash(_categories),names,isEmpty);
+    return Object.hash(runtimeType,month,today,summary,budget,const DeepCollectionEquality().hash(_budgets),banner,const DeepCollectionEquality().hash(_recent),const DeepCollectionEquality().hash(_categories),names,isEmpty);
 }
 
 @override
 String toString() {
-    return 'HomeState.ready(month: $month, today: $today, summary: $summary, budget: $budget, budgets: $budgets, recent: $recent, categories: $categories, names: $names, isEmpty: $isEmpty)';
+    return 'HomeState.ready(month: $month, today: $today, summary: $summary, budget: $budget, budgets: $budgets, banner: $banner, recent: $recent, categories: $categories, names: $names, isEmpty: $isEmpty)';
 }
 
 
@@ -277,7 +279,7 @@ abstract mixin class $HomeReadyCopyWith<$Res> implements $HomeStateCopyWith<$Res
   factory $HomeReadyCopyWith(HomeReady value, $Res Function(HomeReady) _then) = _$HomeReadyCopyWithImpl;
 @useResult
 $Res call({
- MonthKey month, DateTime today, MonthSummary summary, Paise budget, List<BudgetLine> budgets, List<Entry> recent, List<Category> categories, PayerNames names, bool isEmpty
+ MonthKey month, DateTime today, MonthSummary summary, Paise budget, List<BudgetLine> budgets, BudgetBanner? banner, List<Entry> recent, List<Category> categories, PayerNames names, bool isEmpty
 });
 
 
@@ -294,14 +296,15 @@ class _$HomeReadyCopyWithImpl<$Res>
 
 /// Create a copy of HomeState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? month = null,Object? today = null,Object? summary = null,Object? budget = null,Object? budgets = null,Object? recent = null,Object? categories = null,Object? names = null,Object? isEmpty = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? month = null,Object? today = null,Object? summary = null,Object? budget = null,Object? budgets = null,Object? banner = freezed,Object? recent = null,Object? categories = null,Object? names = null,Object? isEmpty = null,}) {
   return _then(HomeReady(
 month: null == month ? _self.month : month // ignore: cast_nullable_to_non_nullable
 as MonthKey,today: null == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
 as DateTime,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as MonthSummary,budget: null == budget ? _self.budget : budget // ignore: cast_nullable_to_non_nullable
 as Paise,budgets: null == budgets ? _self._budgets : budgets // ignore: cast_nullable_to_non_nullable
-as List<BudgetLine>,recent: null == recent ? _self._recent : recent // ignore: cast_nullable_to_non_nullable
+as List<BudgetLine>,banner: freezed == banner ? _self.banner : banner // ignore: cast_nullable_to_non_nullable
+as BudgetBanner?,recent: null == recent ? _self._recent : recent // ignore: cast_nullable_to_non_nullable
 as List<Entry>,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
 as List<Category>,names: null == names ? _self.names : names // ignore: cast_nullable_to_non_nullable
 as PayerNames,isEmpty: null == isEmpty ? _self.isEmpty : isEmpty // ignore: cast_nullable_to_non_nullable

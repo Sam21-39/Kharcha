@@ -8,6 +8,7 @@ import 'package:kharcha/app/di/injection.dart';
 import 'package:kharcha/app/router/routes.dart';
 import 'package:kharcha/core/design/k_icons.g.dart';
 import 'package:kharcha/core/design/tokens.g.dart';
+import 'package:kharcha/core/design/widgets/k_banner.dart';
 import 'package:kharcha/core/design/widgets/k_budget_row.dart';
 import 'package:kharcha/core/design/widgets/k_empty_state.dart';
 import 'package:kharcha/core/design/widgets/k_form_list.dart';
@@ -18,8 +19,7 @@ import 'package:kharcha/core/design/widgets/k_status.dart';
 import 'package:kharcha/core/design/widgets/k_summary_card.dart';
 import 'package:kharcha/core/money/inr_format.dart';
 import 'package:kharcha/core/money/paise.dart';
-import 'package:kharcha/core/toast/toast.dart';
-import 'package:kharcha/core/toast/toast_cubit.dart';
+import 'package:kharcha/features/budgets/domain/budget_banner.dart';
 import 'package:kharcha/features/budgets/domain/month_status.dart';
 import 'package:kharcha/features/categories/domain/category.dart';
 import 'package:kharcha/features/entries/presentation/widgets/entry_row.dart';
@@ -104,12 +104,6 @@ class _HomeBody extends StatelessWidget {
 
   final HomeReady state;
 
-  // ponytail: Budgets and Settle up screens land in M2; until then the two
-  // glass buttons say so instead of doing nothing.
-  void _soon(String what) => getIt<ToastCubit>().show(
-    Toast(message: '$what arrives in the next update.', kind: ToastKind.info),
-  );
-
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<HomeCubit>();
@@ -135,12 +129,14 @@ class _HomeBody extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: KText.title3.copyWith(
-                color: KColors.ink.resolveFrom(context),
+          Flexible(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: KText.title3.copyWith(
+                  color: KColors.ink.resolveFrom(context),
+                ),
               ),
             ),
           ),
@@ -196,12 +192,12 @@ class _HomeBody extends StatelessWidget {
               KGlassButton(
                 icon: KIcons.arrowsRightLeft,
                 semanticLabel: 'Settle up',
-                onPressed: () => _soon('Settle up'),
+                onPressed: () => unawaited(context.push(Routes.settleUp)),
               ),
               KGlassButton(
                 icon: KIcons.adjustmentsHorizontal,
                 semanticLabel: 'Budgets',
-                onPressed: () => _soon('Budgets'),
+                onPressed: () => unawaited(context.push(Routes.budgets)),
               ),
             ],
           ),
@@ -212,6 +208,18 @@ class _HomeBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               summaryCardFor(state),
+              if (state.banner case final b?)
+                Padding(
+                  padding: const EdgeInsets.only(top: KSpace.s4),
+                  child: KBanner(
+                    title: b.title,
+                    message: b.message,
+                    variant: switch (b.severity) {
+                      BannerSeverity.warning => KBannerVariant.warning,
+                      BannerSeverity.negative => KBannerVariant.negative,
+                    },
+                  ),
+                ),
               if (state.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: KSpace.s5),
@@ -229,7 +237,10 @@ class _HomeBody extends StatelessWidget {
                 )
               else ...[
                 if (state.budgets.isNotEmpty) ...[
-                  header('Budgets'),
+                  header(
+                    'Budgets',
+                    onSeeAll: () => unawaited(context.push(Routes.budgets)),
+                  ),
                   KFormList(
                     children: [
                       for (final b in state.budgets)

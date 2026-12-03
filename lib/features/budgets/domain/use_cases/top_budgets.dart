@@ -1,9 +1,10 @@
 import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/features/budgets/domain/budget_line.dart';
+import 'package:kharcha/features/budgets/domain/budget_state.dart';
+import 'package:kharcha/features/budgets/domain/use_cases/budget_lines.dart';
 import 'package:kharcha/features/categories/domain/category.dart';
 import 'package:kharcha/features/categories/domain/category_group.dart';
 import 'package:kharcha/features/entries/domain/entry.dart';
-import 'package:kharcha/features/entries/domain/kind.dart';
 
 /// The categories Home lists under "Budgets": budgeted, spending (not
 /// savings), not archived, with something spent and not exactly paid up
@@ -14,13 +15,6 @@ List<BudgetLine> topBudgets({
   required List<Category> cats,
   int limit = 2,
 }) {
-  final spentBy = <String, Paise>{};
-  for (final e in monthEntries) {
-    final id = e.categoryId;
-    if (e.kind == Kind.expense && id != null) {
-      spentBy[id] = (spentBy[id] ?? Paise.zero) + e.amount;
-    }
-  }
   // spent/budget compared by cross-multiplying: integers only.
   int byRatio(BudgetLine a, BudgetLine b) {
     final ratio = (b.spent.value * a.category.monthlyBudget.value).compareTo(
@@ -31,14 +25,15 @@ List<BudgetLine> topBudgets({
         : a.category.sortOrder.compareTo(b.category.sortOrder);
   }
 
-  final lines = <BudgetLine>[
-    for (final c in cats)
-      if (c.monthlyBudget > Paise.zero &&
-          !c.archived &&
-          c.group != CategoryGroup.savings &&
-          (spentBy[c.id] ?? Paise.zero) > Paise.zero &&
-          spentBy[c.id] != c.monthlyBudget)
-        (category: c, spent: spentBy[c.id]!),
+  final lines = [
+    for (final l in budgetLines(monthEntries: monthEntries, cats: cats))
+      if (l.category.group != CategoryGroup.savings &&
+          l.spent > Paise.zero &&
+          !const {
+            BudgetState.none,
+            BudgetState.paid,
+          }.contains(budgetStateOf(l.spent, l.category.monthlyBudget)))
+        l,
   ]..sort(byRatio);
   return lines.take(limit).toList();
 }

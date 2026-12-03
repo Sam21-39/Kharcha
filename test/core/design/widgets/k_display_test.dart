@@ -2,8 +2,10 @@ import 'dart:ui' show Tristate;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kharcha/core/design/k_icon.dart';
 import 'package:kharcha/core/design/k_icons.g.dart';
 import 'package:kharcha/core/design/tokens.g.dart';
+import 'package:kharcha/core/design/widgets/k_banner.dart';
 import 'package:kharcha/core/design/widgets/k_budget_row.dart';
 import 'package:kharcha/core/design/widgets/k_empty_state.dart';
 import 'package:kharcha/core/design/widgets/k_form_list.dart';
@@ -11,6 +13,7 @@ import 'package:kharcha/core/design/widgets/k_form_row.dart';
 import 'package:kharcha/core/design/widgets/k_nav_bar.dart';
 import 'package:kharcha/core/design/widgets/k_payer_badge.dart';
 import 'package:kharcha/core/design/widgets/k_progress_bar.dart';
+import 'package:kharcha/core/design/widgets/k_settle_up_card.dart';
 import 'package:kharcha/core/design/widgets/k_status.dart';
 import 'package:kharcha/core/design/widgets/k_step_dots.dart';
 import 'package:kharcha/core/design/widgets/k_summary_card.dart';
@@ -166,6 +169,11 @@ void main() {
       expect(fills.map((f) => f.widthFactor), [0.5, 1.0]);
     });
 
+    test('over is the circle, almost the triangle (as the banner)', () {
+      expect(KStatus.over.icon, KIcons.exclamationCircle);
+      expect(KStatus.almost.icon, KIcons.exclamationTriangle);
+    });
+
     test('every status has words and an icon, never colour alone', () {
       for (final s in KStatus.values) {
         expect(s.label, isNotEmpty);
@@ -188,6 +196,34 @@ void main() {
         KStat(value: '₹8,000', label: 'Saved'),
       ],
     );
+
+    testWidgets('over budget: the amount is negative, otherwise ink', (
+      tester,
+    ) async {
+      Color? hero() => tester.widget<Text>(find.text('₹22,450')).style?.color;
+      await pumpK(tester, card(status: KStatus.over, statusLabel: 'Over'));
+      final negative = KColors.negative.resolveFrom(
+        tester.element(find.text('₹22,450')),
+      );
+      expect(hero(), negative);
+      await pumpK(tester, card(status: KStatus.onTrack));
+      expect(hero(), isNot(negative));
+    });
+
+    testWidgets('status row wraps at 2x text instead of overflowing', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(375, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpK(
+        tester,
+        card(status: KStatus.over, statusLabel: 'Over by ₹3,600'),
+        textScale: 2,
+      );
+      expect(tester.takeException(), isNull);
+    });
 
     for (final (status, label) in [
       (KStatus.onTrack, 'On track'),
@@ -250,6 +286,21 @@ void main() {
     testWidgets('spent exactly the budget: Paid for the month', (tester) async {
       await row(tester, 10000, 10000);
       expect(find.text('Paid for the month'), findsOneWidget);
+    });
+
+    testWidgets('paid: neutral bar, check and words, never colour alone', (
+      tester,
+    ) async {
+      await row(tester, 10000, 10000);
+      expect(KStatus.paid.label, 'Paid for the month');
+      expect(KStatus.paid.icon, KIcons.check);
+      expect(KStatus.paid.barColor, KColors.ink2);
+      expect(
+        find.bySemanticsLabel(
+          'Eating Out & Fun, ₹10,000 of ₹10,000, Paid for the month',
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('no budget: spent only, no bar', (tester) async {
@@ -407,6 +458,109 @@ void main() {
     testWidgets('reads "Step 2 of 4"', (tester) async {
       await pumpK(tester, const KStepDots(current: 2, count: 4));
       expect(find.bySemanticsLabel('Step 2 of 4'), findsOneWidget);
+    });
+  });
+
+  group('KBanner', () {
+    for (final v in KBannerVariant.values) {
+      for (final b in Brightness.values) {
+        testWidgets('${v.name}, ${b.name}: words and one glyph', (
+          tester,
+        ) async {
+          await pumpK(
+            tester,
+            KBanner(
+              title: 'Over budget by ₹3,600',
+              message: 'Shopping went ₹2,900 past its ₹3,000.',
+              variant: v,
+            ),
+            brightness: b,
+          );
+          expect(find.text('Over budget by ₹3,600'), findsOneWidget);
+          expect(
+            find.bySemanticsLabel(
+              'Over budget by ₹3,600. Shopping went ₹2,900 past its ₹3,000.',
+            ),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('warning and negative use different glyphs', (tester) async {
+      await pumpK(
+        tester,
+        const KBanner(
+          title: 'a',
+          message: 'b',
+          variant: KBannerVariant.warning,
+        ),
+      );
+      final warning = tester.widget<KIcon>(find.byType(KIcon)).icon;
+      await pumpK(
+        tester,
+        const KBanner(
+          title: 'a',
+          message: 'b',
+          variant: KBannerVariant.negative,
+        ),
+      );
+      expect(tester.widget<KIcon>(find.byType(KIcon)).icon, isNot(warning));
+    });
+  });
+
+  group('KSettleUpCard', () {
+    KSettleUpCard card({VoidCallback? onSettle, bool square = false}) =>
+        KSettleUpCard(
+          label: 'December shared spends',
+          amount: square ? '₹0' : '₹850',
+          title: square ? 'All settled up' : 'Sumit owes Sweta',
+          detail: 'Shared spends ₹4,700 · each pays ₹2,350',
+          fromBadge: square
+              ? null
+              : const KPayerBadge(
+                  shape: KPayerShape.solid,
+                  initials: 'S',
+                  size: 32,
+                ),
+          toBadge: square
+              ? null
+              : const KPayerBadge(
+                  shape: KPayerShape.outlined,
+                  initials: 'Sw',
+                  size: 32,
+                ),
+          onSettle: onSettle,
+        );
+
+    testWidgets('direction in words; the button settles and is 44+ high', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpK(tester, card(onSettle: () => taps++));
+      expect(find.text('Sumit owes Sweta'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(
+          RegExp(r'December shared spends, ₹850\. Sumit owes Sweta\.'),
+        ),
+        findsOneWidget,
+      );
+      expect(sizeOf(tester, find.byType(CupertinoButton)).height, 50);
+      await tester.tap(find.text('Mark as settled'));
+      expect(taps, 1);
+    });
+
+    testWidgets('square: no badges, no button', (tester) async {
+      await pumpK(tester, card(square: true));
+      expect(find.text('All settled up'), findsOneWidget);
+      expect(find.byType(KPayerBadge), findsNothing);
+      expect(find.text('Mark as settled'), findsNothing);
+    });
+
+    testWidgets('large text does not overflow', (tester) async {
+      await pumpK(tester, card(onSettle: () {}), textScale: 2);
+      expect(tester.takeException(), isNull);
     });
   });
 }

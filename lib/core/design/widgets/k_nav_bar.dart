@@ -38,6 +38,10 @@ class KNavBar extends StatelessWidget {
   /// Whether content scrolls under the bar.
   final bool scrolled;
 
+  Widget _fit(Widget? side, Alignment alignment) => side == null
+      ? const SizedBox.shrink()
+      : FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: side);
+
   @override
   Widget build(BuildContext context) {
     final ink = KColors.ink.resolveFrom(context);
@@ -75,8 +79,10 @@ class KNavBar extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      leading ?? const SizedBox.shrink(),
-                      trailing ?? const SizedBox.shrink(),
+                      // At large text the two sides shrink to fit instead of
+                      // overflowing; the full label stays in Semantics.
+                      Flexible(child: _fit(leading, Alignment.centerLeft)),
+                      Flexible(child: _fit(trailing, Alignment.centerRight)),
                     ],
                   ),
                 ],

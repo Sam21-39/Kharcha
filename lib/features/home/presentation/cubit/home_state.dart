@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/core/time/month_key.dart';
+import 'package:kharcha/features/budgets/domain/budget_banner.dart';
 import 'package:kharcha/features/budgets/domain/budget_line.dart';
 import 'package:kharcha/features/budgets/domain/month_summary.dart';
 import 'package:kharcha/features/categories/domain/category.dart';
@@ -24,6 +25,9 @@ sealed class HomeState with _$HomeState {
     /// The month's spending budget (what `left` is measured from).
     required Paise budget,
     required List<BudgetLine> budgets,
+
+    /// The single banner (C18), or null.
+    required BudgetBanner? banner,
 
     /// Today's entries in the current month, else the month's latest.
     required List<Entry> recent,

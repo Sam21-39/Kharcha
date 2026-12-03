@@ -9,8 +9,10 @@ import 'package:kharcha/features/entries/domain/kind.dart';
 import 'package:kharcha/features/entries/domain/payer.dart';
 import 'package:kharcha/features/household/domain/payer_names.dart';
 
-/// The badge for [payer]: A solid, B outlined, Joint half-filled.
-Widget payerBadge(Payer payer, PayerNames names) => KPayerBadge(
+/// The badge for [payer]: A solid, B outlined, Joint half-filled. [size] is
+/// the diameter; null keeps the badge's own.
+Widget payerBadge(Payer payer, PayerNames names, {double? size}) => KPayerBadge(
+  size: size ?? kPayerBadgeSize,
   shape: switch (payer) {
     Payer.a => KPayerShape.solid,
     Payer.b => KPayerShape.outlined,

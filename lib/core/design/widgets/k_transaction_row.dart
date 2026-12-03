@@ -99,7 +99,12 @@ class KTransactionRow extends StatelessWidget {
                   Row(
                     spacing: KSpace.s2,
                     children: [
-                      ?badge,
+                      // Shrinks rather than overflows when the amount takes
+                      // the width at large text.
+                      if (badge case final b?)
+                        Flexible(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: b),
+                        ),
                       Flexible(
                         child: Text(
                           subtitle,

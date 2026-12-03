@@ -50,6 +50,27 @@ class EditEntryPage extends StatelessWidget {
   }
 }
 
+Future<void> _confirmDelete(BuildContext context, Entry entry) async {
+  final cubit = context.read<EditEntryCubit>();
+  final kind = switch (entry.kind) {
+    Kind.income => 'income',
+    Kind.transfer => 'transfer',
+    Kind.expense => 'expense',
+  };
+  final note = entry.note?.trim() ?? '';
+  final yes = await showKAlert(
+    context,
+    title: 'Delete this $kind?',
+    message:
+        '${note.isEmpty ? '' : '“$note”, '}${formatInr(entry.amount)} on '
+        '${DateFormat('d MMM').format(entry.occurredOn)}. '
+        'You can undo this right after.',
+    confirmLabel: 'Delete',
+    destructive: true,
+  );
+  if (yes ?? false) unawaited(cubit.delete());
+}
+
 class _EditView extends StatelessWidget {
   const new();
 
@@ -64,23 +85,6 @@ class _EditView extends StatelessWidget {
         destructive: true,
       ) ??
       false;
-
-  Future<void> _confirmDelete(BuildContext context, Entry entry) async {
-    final cubit = context.read<EditEntryCubit>();
-    final kind = entry.kind == Kind.income ? 'income' : 'expense';
-    final note = entry.note?.trim() ?? '';
-    final yes = await showKAlert(
-      context,
-      title: 'Delete this $kind?',
-      message:
-          '${note.isEmpty ? '' : '“$note”, '}${formatInr(entry.amount)} on '
-          '${DateFormat('d MMM').format(entry.occurredOn)}. '
-          'You can undo this right after.',
-      confirmLabel: 'Delete',
-      destructive: true,
-    );
-    if (yes ?? false) unawaited(cubit.delete());
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,6 +109,10 @@ class _EditView extends StatelessWidget {
             backgroundColor: KColors.bg.resolveFrom(context),
             child: const SizedBox.shrink(),
           );
+        }
+        // A transfer is only ever deleted, never edited or duplicated.
+        if (entry.kind == Kind.transfer) {
+          return _TransferView(entry: s.original ?? entry, state: s);
         }
         final income = entry.kind == Kind.income;
         Future<void> cancel() async {
@@ -185,6 +193,70 @@ class _EditView extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// Read-only view of a settle-up transfer: who paid whom, how much, when,
+/// and Delete (with Undo).
+class _TransferView extends StatelessWidget {
+  const new({required this.entry, required this.state});
+
+  final Entry entry;
+  final EditEntryState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final names = state.names;
+    final to = entry.payee;
+    return CupertinoPageScaffold(
+      backgroundColor: KColors.bg.resolveFrom(context),
+      child: ListView(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + KSpace.s8,
+        ),
+        children: [
+          KNavBar(
+            large: false,
+            title: 'Transfer',
+            leading: KGlassPill(label: 'Close', onPressed: context.pop),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: KSpace.s4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _Header(entry: entry, state: state),
+                KFormList(
+                  header: 'Details',
+                  footer: 'Made by Mark as settled in Settle up.',
+                  children: [
+                    KFormRow(label: 'From', value: names.name(entry.payer)),
+                    if (to != null)
+                      KFormRow(label: 'To', value: names.name(to)),
+                    KFormRow(
+                      label: 'Date',
+                      value: dayHeading(
+                        entry.occurredOn,
+                        state.today ?? entry.occurredOn,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: KSpace.s6),
+                KButton(
+                  label: 'Delete transfer',
+                  icon: KIcons.trash,
+                  variant: KButtonVariant.destructive,
+                  onPressed: state.status == EditEntryStatus.ready
+                      ? () => unawaited(_confirmDelete(context, entry))
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -8,10 +8,13 @@ enum KStatus {
   onTrack(KIcons.checkCircle, 'On track'),
 
   /// 85% up to and including 100%.
-  almost(KIcons.exclamationCircle, 'Almost there'),
+  almost(KIcons.exclamationTriangle, 'Almost there'),
 
   /// Over 100%.
-  over(KIcons.exclamationTriangle, 'Over');
+  over(KIcons.exclamationCircle, 'Over'),
+
+  /// Spent exactly the budget; neutral, nothing left and nothing over.
+  paid(KIcons.check, 'Paid for the month');
 
   new(this.icon, this.label);
 
@@ -26,6 +29,7 @@ enum KStatus {
     KStatus.onTrack => KColors.positive,
     KStatus.almost => KColors.warning,
     KStatus.over => KColors.negative,
+    KStatus.paid => KColors.ink2,
   };
 
   /// Colour of a progress fill in this state.
@@ -33,5 +37,6 @@ enum KStatus {
     KStatus.onTrack => KColors.accent,
     KStatus.almost => KColors.warning,
     KStatus.over => KColors.negative,
+    KStatus.paid => KColors.ink2,
   };
 }

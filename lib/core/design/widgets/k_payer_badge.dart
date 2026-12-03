@@ -1,7 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:kharcha/core/design/tokens.g.dart';
 
-const double _badgeSize = 20;
+/// Default badge diameter.
+const double kPayerBadgeSize = 20;
 const double _ring = 1.5;
 
 /// Who paid, told apart by shape so it works in monochrome: A is a solid
@@ -12,7 +13,7 @@ class KPayerBadge extends StatelessWidget {
     required this.shape,
     required this.initials,
     super.key,
-    this.size = _badgeSize,
+    this.size = kPayerBadgeSize,
   });
 
   /// Which of the three shapes to draw.

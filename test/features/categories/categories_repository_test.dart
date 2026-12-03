@@ -48,4 +48,24 @@ void main() {
       expect(all.firstWhere((c) => c.id == 'live').archived, isFalse);
     },
   );
+
+  test('upsertAll writes every row and outbox entry, or none', () async {
+    await repo.upsertAll([cat('a'), cat('b')]);
+    expect((await repo.watchAll().first).map((c) => c.id).toSet(), {'a', 'b'});
+    expect(await db.select(db.outbox).get(), hasLength(2));
+
+    // A negative budget breaks the table's check: the second write throws
+    // after the first has been written, and both roll back.
+    await expectLater(
+      repo.upsertAll([
+        cat('a').copyWith(name: 'renamed'),
+        cat('c').copyWith(monthlyBudget: const Paise(-1)),
+      ]),
+      throwsA(anything),
+    );
+    final all = await repo.watchAll().first;
+    expect(all.map((c) => c.id).toSet(), {'a', 'b'});
+    expect(all.firstWhere((c) => c.id == 'a').name, 'a');
+    expect(await db.select(db.outbox).get(), hasLength(2));
+  });
 }

@@ -10,6 +10,8 @@ import 'package:kharcha/core/design/widgets/k_action_sheet.dart';
 import 'package:kharcha/core/design/widgets/k_sheet_page.dart';
 import 'package:kharcha/core/design/widgets/k_tab_scaffold.dart';
 import 'package:kharcha/features/activity/presentation/pages/activity_page.dart';
+import 'package:kharcha/features/budgets/presentation/pages/budgets_page.dart';
+import 'package:kharcha/features/budgets/presentation/widgets/budget_edit_sheet.dart';
 import 'package:kharcha/features/categories/presentation/pages/categories_page.dart';
 import 'package:kharcha/features/entries/domain/kind.dart';
 import 'package:kharcha/features/entries/presentation/pages/edit_entry_page.dart';
@@ -20,6 +22,7 @@ import 'package:kharcha/features/onboarding/presentation/pages/budgets_setup_pag
 import 'package:kharcha/features/onboarding/presentation/pages/permissions_page.dart';
 import 'package:kharcha/features/onboarding/presentation/pages/welcome_page.dart';
 import 'package:kharcha/features/settings/presentation/pages/settings_page.dart';
+import 'package:kharcha/features/settle_up/presentation/pages/settle_up_page.dart';
 
 GoRoute _tab(
   String path,
@@ -85,7 +88,19 @@ GoRouter buildRouter(
       ),
       branches: [
         StatefulShellBranch(
-          routes: [_tab(Routes.home, HomePage.new, homeSubRoutes)],
+          routes: [
+            _tab(Routes.home, HomePage.new, [
+              GoRoute(
+                path: 'budgets',
+                builder: (context, state) => const BudgetsPage(),
+              ),
+              GoRoute(
+                path: 'settle-up',
+                builder: (context, state) => const SettleUpPage(),
+              ),
+              ...homeSubRoutes,
+            ]),
+          ],
         ),
         StatefulShellBranch(routes: [_tab(Routes.activity, ActivityPage.new)]),
         StatefulShellBranch(
@@ -105,6 +120,11 @@ GoRouter buildRouter(
                     const HouseholdPage(onboarding: false),
               ),
               GoRoute(
+                path: 'budgets',
+                builder: (context, state) =>
+                    const BudgetsPage(backLabel: 'Settings'),
+              ),
+              GoRoute(
                 path: 'categories',
                 builder: (context, state) => const CategoriesPage(),
               ),
@@ -121,6 +141,14 @@ GoRouter buildRouter(
               ? Kind.income
               : Kind.expense,
         ),
+      ),
+    ),
+    GoRoute(
+      path: Routes.budgetsEdit,
+      pageBuilder: (context, state) => const KSheetPage<void>(
+        // Swipe-down would skip the discard prompt and lose edits.
+        enableDrag: false,
+        child: BudgetEditSheet(),
       ),
     ),
     GoRoute(

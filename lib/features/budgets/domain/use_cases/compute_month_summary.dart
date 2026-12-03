@@ -8,6 +8,12 @@ import 'package:kharcha/features/categories/domain/category_group.dart';
 import 'package:kharcha/features/entries/domain/entry.dart';
 import 'package:kharcha/features/entries/domain/kind.dart';
 
+/// Days left in [month] as of [today], today included; zero unless [month] is
+/// the current month.
+int daysLeftIn(MonthKey month, DateTime today) => month.isCurrent(today)
+    ? month.lastDay.difference(dateOnly(today)).inDays + 1
+    : 0;
+
 /// Home numbers for [month] from its [monthEntries] and the [cats].
 ///
 /// [cats] must hold every category, archived and deleted included, because
@@ -38,9 +44,7 @@ MonthSummary computeMonthSummary({
       .map((e) => e.amount)
       .sum;
   final left = spendBudget - spent;
-  final daysLeft = month.isCurrent(today)
-      ? month.lastDay.difference(dateOnly(today)).inDays + 1
-      : 0;
+  final daysLeft = daysLeftIn(month, today);
   final status = spendBudget == Paise.zero
       ? MonthStatus.noBudget
       : spent > spendBudget

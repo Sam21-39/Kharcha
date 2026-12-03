@@ -64,12 +64,7 @@ void main() {
     expect(find.text('Household with Sweta'), findsOneWidget);
     expect(find.text('₹79,000'), findsOneWidget);
     expect(find.text('13'), findsOneWidget);
-    for (final label in [
-      'Budgets',
-      'Recurring',
-      'Google Sheet sync',
-      'Import CSV',
-    ]) {
+    for (final label in ['Recurring', 'Google Sheet sync', 'Import CSV']) {
       final flags = t
           .getSemantics(find.bySemanticsLabel(RegExp('^$label')).first)
           .getSemanticsData()

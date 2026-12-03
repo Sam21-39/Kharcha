@@ -13,6 +13,7 @@ import 'package:kharcha/features/categories/domain/categories_repository.dart';
 import 'package:kharcha/features/categories/domain/category.dart';
 import 'package:kharcha/features/entries/domain/entries_repository.dart';
 import 'package:kharcha/features/entries/domain/entry.dart';
+import 'package:kharcha/features/entries/domain/kind.dart';
 import 'package:kharcha/features/entries/domain/payer.dart';
 import 'package:kharcha/features/entries/domain/split.dart';
 import 'package:kharcha/features/entries/presentation/cubit/edit_entry_state.dart';
@@ -141,7 +142,7 @@ class EditEntryCubit extends Cubit<EditEntryState> {
   /// elsewhere) ends in [EditEntryStatus.notFound] rather than a retry loop.
   Future<void> save() async {
     final draft = state.draft;
-    if (draft == null || !state.canSave) return;
+    if (draft == null || draft.kind == Kind.transfer || !state.canSave) return;
     emit(state.copyWith(status: EditEntryStatus.saving));
     var failure = true;
     var gone = false;

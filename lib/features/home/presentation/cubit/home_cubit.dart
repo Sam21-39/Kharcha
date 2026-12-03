@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:kharcha/core/time/date_labels.dart';
 import 'package:kharcha/core/time/month_key.dart';
+import 'package:kharcha/features/budgets/domain/use_cases/budget_lines.dart';
 import 'package:kharcha/features/budgets/domain/use_cases/compute_month_summary.dart';
+import 'package:kharcha/features/budgets/domain/use_cases/pick_banner.dart';
 import 'package:kharcha/features/budgets/domain/use_cases/top_budgets.dart';
 import 'package:kharcha/features/categories/domain/categories_repository.dart';
 import 'package:kharcha/features/categories/domain/category.dart';
@@ -101,6 +103,12 @@ class HomeCubit extends Cubit<HomeState> {
         summary: summary,
         budget: summary.spent + summary.left,
         budgets: topBudgets(monthEntries: entries, cats: cats),
+        banner: pickBanner(
+          lines: budgetLines(monthEntries: entries, cats: cats),
+          summary: summary,
+          budget: summary.spent + summary.left,
+          daysLeft: daysLeftIn(_month, today),
+        ),
         recent: _month.isCurrent(today)
             ? entries.where((e) => e.occurredOn == today).toList()
             : entries.take(_latestCount).toList(),

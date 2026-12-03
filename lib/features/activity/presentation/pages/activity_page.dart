@@ -20,6 +20,7 @@ import 'package:kharcha/core/time/date_labels.dart';
 import 'package:kharcha/features/activity/presentation/bloc/activity_bloc.dart';
 import 'package:kharcha/features/activity/presentation/bloc/activity_event.dart';
 import 'package:kharcha/features/activity/presentation/bloc/activity_state.dart';
+import 'package:kharcha/features/entries/domain/kind.dart';
 import 'package:kharcha/features/entries/domain/payer.dart';
 import 'package:kharcha/features/entries/presentation/widgets/entry_row.dart';
 
@@ -227,8 +228,11 @@ class _ActivityViewState extends State<_ActivityView> {
                                     unawaited(context.push(Routes.entry(e.id))),
                                 onDelete: () =>
                                     bloc.add(ActivityEntryDeleted(e)),
-                                onDuplicate: () =>
-                                    bloc.add(ActivityEntryDuplicated(e)),
+                                // A transfer is made only by Mark as settled.
+                                onDuplicate: e.kind == Kind.transfer
+                                    ? null
+                                    : () =>
+                                          bloc.add(ActivityEntryDuplicated(e)),
                               ),
                           ],
                         ),
