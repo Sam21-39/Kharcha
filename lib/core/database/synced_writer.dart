@@ -2,6 +2,12 @@ import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:kharcha/core/database/app_database.dart';
 
+/// `client_modified_at` of a row the app generates on its own (a recurring
+/// entry). Older than any person's edit or delete, so on a last-write-wins
+/// merge a generated row never beats a row that already exists elsewhere, and
+/// two phones that generate the same row tie on identical content.
+final kGeneratedStamp = DateTime.utc(1970);
+
 /// The only way to write `entries`, `categories` or `recurring_rules`: the
 /// row and its outbox entry commit in one transaction, or neither does.
 class SyncedWriter {
@@ -13,23 +19,25 @@ class SyncedWriter {
   /// Inserts or updates [row], which must carry every required column, and
   /// stamps `client_modified_at` with the current time, or one microsecond
   /// past the row's previous stamp if the clock has not moved past it.
-  /// [id] must be the row's own id.
+  /// [id] must be the row's own id. [stampAt] replaces the stamp; use it only
+  /// for a row that does not exist yet (see [kGeneratedStamp]).
   Future<void> upsert<T extends Table, D>(
     TableInfo<T, D> table,
     Insertable<D> row,
-    String id,
-  ) async {
+    String id, {
+    DateTime? stampAt,
+  }) async {
     final values = row.toColumns(false);
     if ((values['id'] as Variable<Object>?)?.value != id) {
       throw ArgumentError.value(id, 'id', 'differs from the row id');
     }
     await _db.transaction(() async {
-      final now = await _stamp(table, id);
+      final now = stampAt ?? await _stamp(table, id);
       values['client_modified_at'] = Variable<DateTime>(now);
       await _db
           .into(table)
           .insertOnConflictUpdate(RawValuesInsertable<D>(values));
-      await _enqueue(table, id, now);
+      await _enqueue(table, id, stampAt == null ? now : clock.now().toUtc());
     });
   }
 

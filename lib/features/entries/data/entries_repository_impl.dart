@@ -45,7 +45,12 @@ class EntriesRepositoryImpl implements EntriesRepository {
     var added = 0;
     for (final e in entries) {
       if (await _dao.getAny(e.id) != null) continue;
-      await create(e);
+      await _writer.upsert(
+        _db.entries,
+        entryToCompanion(e),
+        e.id,
+        stampAt: kGeneratedStamp,
+      );
       added++;
     }
     return added;

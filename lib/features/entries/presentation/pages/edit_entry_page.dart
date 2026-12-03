@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:kharcha/app/di/injection.dart';
+import 'package:kharcha/core/database/synced_writer.dart' show kGeneratedStamp;
 import 'package:kharcha/core/design/k_icons.g.dart';
 import 'package:kharcha/core/design/tokens.g.dart';
 import 'package:kharcha/core/design/widgets/k_action_sheet.dart';
@@ -266,7 +267,10 @@ class _TransferView extends StatelessWidget {
 String? _footer(EditEntryState s) {
   final e = s.original;
   final at = e?.clientModifiedAt;
-  if (e == null || at == null) return null;
+  // A generated entry carries the epoch stamp: no real save time to show.
+  if (e == null || at == null || at.isAtSameMomentAs(kGeneratedStamp)) {
+    return null;
+  }
   final who = e.payer == Payer.j ? '' : s.names.name(e.payer);
   final named = who.isNotEmpty && who != 'Person A' && who != 'Person B';
   return named

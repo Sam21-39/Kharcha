@@ -11,7 +11,9 @@ abstract class EntriesRepository {
 
   /// Adds each of [entries] whose id is not in the table yet, deleted rows
   /// included, so a deleted or edited entry is never recreated. All or none
-  /// is written, outbox rows too. Returns how many were added.
+  /// is written, outbox rows too. Returns how many were added. Added rows
+  /// carry the generated stamp (`kGeneratedStamp`), so they never win a sync
+  /// merge against a row that already exists on the server.
   Future<int> createAbsent(List<Entry> entries);
 
   /// Adds [entry] and saves [rule] in one transaction: both or neither, so a

@@ -292,6 +292,19 @@ void main() {
       expect(find.textContaining('Added by'), findsNothing);
     });
 
+    testWidgets('Edit: generated entry shows no footer', (t) async {
+      await t.runAsync(() async {
+        final c = await seeded('Groceries');
+        await entriesRepo.createAbsent([
+          expense('g1', categoryId: c.id, rupees: 450, note: 'Rent'),
+        ]);
+      });
+      await pumpApp(t, Routes.entry('g1'));
+      expect(find.textContaining('Saved '), findsNothing);
+      expect(find.textContaining('Added by'), findsNothing);
+      expect(find.textContaining('1970'), findsNothing);
+    });
+
     testWidgets('Edit: amount header is centred', (t) async {
       await seedGroceries(t);
       await pumpApp(t, Routes.entry('e1'));
