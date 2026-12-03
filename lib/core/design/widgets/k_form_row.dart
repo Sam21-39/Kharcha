@@ -19,6 +19,8 @@ class KFormRow extends StatelessWidget {
     this.onTap,
     this.chevron = false,
     this.destructive = false,
+    this.leading,
+    this.enabled = true,
   });
 
   /// Text on the left.
@@ -39,6 +41,13 @@ class KFormRow extends StatelessWidget {
   /// Draws the label in `negative`.
   final bool destructive;
 
+  /// Glyph or tile before the label.
+  final Widget? leading;
+
+  /// False draws the row dimmed and tells VoiceOver it is unavailable; for a
+  /// feature that has not been built yet. A disabled row ignores [onTap].
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final row = ConstrainedBox(
@@ -48,11 +57,17 @@ class KFormRow extends StatelessWidget {
         child: Row(
           spacing: KSpace.s3,
           children: [
+            if (leading != null) ExcludeSemantics(child: leading),
             Text(
               label,
               style: KText.body.copyWith(
-                color: (destructive ? KColors.negative : KColors.ink)
-                    .resolveFrom(context),
+                color:
+                    (!enabled
+                            ? KColors.ink3
+                            : destructive
+                            ? KColors.negative
+                            : KColors.ink)
+                        .resolveFrom(context),
               ),
             ),
             Expanded(
@@ -82,10 +97,19 @@ class KFormRow extends StatelessWidget {
         ),
       ),
     );
+    final spoken = value == null ? label : '$label, $value';
+    if (!enabled) {
+      return Semantics(
+        enabled: false,
+        label: spoken,
+        excludeSemantics: true,
+        child: row,
+      );
+    }
     if (onTap == null) return row;
     return Semantics(
       button: true,
-      label: value == null ? label : '$label, $value',
+      label: spoken,
       excludeSemantics: true,
       onTap: onTap,
       child: GestureDetector(

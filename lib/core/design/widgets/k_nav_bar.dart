@@ -48,7 +48,9 @@ class KNavBar extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.fromLTRB(
           KSpace.s4,
-          top + KSpace.s2,
+          // The boards start the action row at the status bar; a sheet has no
+          // top inset, so it keeps a little air.
+          top < KSpace.s2 ? KSpace.s2 : top,
           KSpace.s4,
           KSpace.s2,
         ),
@@ -81,6 +83,7 @@ class KNavBar extends StatelessWidget {
               ),
             ),
             if (large && title != null) ...[
+              const SizedBox(height: KSpace.s1),
               Semantics(
                 header: true,
                 child: Text(

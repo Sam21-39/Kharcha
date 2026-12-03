@@ -10,10 +10,16 @@ import 'package:kharcha/core/design/widgets/k_action_sheet.dart';
 import 'package:kharcha/core/design/widgets/k_sheet_page.dart';
 import 'package:kharcha/core/design/widgets/k_tab_scaffold.dart';
 import 'package:kharcha/features/activity/presentation/pages/activity_page.dart';
+import 'package:kharcha/features/categories/presentation/pages/categories_page.dart';
 import 'package:kharcha/features/entries/domain/kind.dart';
 import 'package:kharcha/features/entries/presentation/pages/edit_entry_page.dart';
 import 'package:kharcha/features/entries/presentation/widgets/add_entry_sheet.dart';
 import 'package:kharcha/features/home/presentation/pages/home_page.dart';
+import 'package:kharcha/features/household/presentation/pages/household_page.dart';
+import 'package:kharcha/features/onboarding/presentation/pages/budgets_setup_page.dart';
+import 'package:kharcha/features/onboarding/presentation/pages/permissions_page.dart';
+import 'package:kharcha/features/onboarding/presentation/pages/welcome_page.dart';
+import 'package:kharcha/features/settings/presentation/pages/settings_page.dart';
 
 GoRoute _tab(
   String path,
@@ -32,9 +38,34 @@ GoRouter buildRouter(
 }) => GoRouter(
   initialLocation: Routes.home,
   refreshListenable: appState,
-  redirect: (context, state) =>
-      state.uri.path == Routes.root ? Routes.home : null,
+  redirect: (context, state) {
+    final path = state.uri.path;
+    final onboarding =
+        path == Routes.onboarding || path.startsWith('${Routes.onboarding}/');
+    // A fresh install lands on onboarding; once finished, it never returns.
+    if (!appState.onboarded) return onboarding ? null : Routes.onboarding;
+    if (onboarding) return Routes.home;
+    return path == Routes.root ? Routes.home : null;
+  },
   routes: [
+    GoRoute(
+      path: Routes.onboarding,
+      builder: (context, state) => const WelcomePage(),
+      routes: [
+        GoRoute(
+          path: 'household',
+          builder: (context, state) => const HouseholdPage(onboarding: true),
+        ),
+        GoRoute(
+          path: 'budgets',
+          builder: (context, state) => const BudgetsSetupPage(),
+        ),
+        GoRoute(
+          path: 'permissions',
+          builder: (context, state) => const PermissionsPage(),
+        ),
+      ],
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => KTabScaffold(
         currentIndex: shell.currentIndex,
@@ -67,10 +98,17 @@ GoRouter buildRouter(
         ),
         StatefulShellBranch(
           routes: [
-            _tab(
-              Routes.settings,
-              () => const PlaceholderPage(title: 'Settings'),
-            ),
+            _tab(Routes.settings, SettingsPage.new, [
+              GoRoute(
+                path: 'household',
+                builder: (context, state) =>
+                    const HouseholdPage(onboarding: false),
+              ),
+              GoRoute(
+                path: 'categories',
+                builder: (context, state) => const CategoriesPage(),
+              ),
+            ]),
           ],
         ),
       ],

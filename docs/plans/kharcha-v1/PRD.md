@@ -204,5 +204,6 @@ Inputs needed later, not blocking approval: Google Cloud OAuth client IDs (iOS f
 - Q3 Glass fallback: if native tab bar fails M0 spike, use KGlass dock on iOS too.
 - Q4: Apple paid account ready. Min iOS 26.0.
 - Q7 Delete: keep Undo toast; alert text drops "can't be undone".
+- Q9 (default, 2026-12-03): transfers excluded from CSV export; confirm.
 - Earlier: full v1 M0-M6 with approval gate per milestone; adaptive_platform_ui; Heroicons SVG; TestFlight/personal; bundle dev.sumit.kharcha; local Supabase CLI until M3.
 - Q2, Q5, Q6, Q8: PRD §10 defaults approved. Plan approved; start M0.

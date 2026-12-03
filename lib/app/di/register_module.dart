@@ -4,6 +4,7 @@ import 'package:kharcha/core/database/app_database.dart';
 import 'package:kharcha/core/database/key_store.dart';
 import 'package:kharcha/core/database/synced_writer.dart';
 import 'package:kharcha/core/ids/id_generator.dart';
+import 'package:kharcha/core/share/file_sharer.dart';
 import 'package:kharcha/features/categories/data/categories_dao.dart';
 import 'package:kharcha/features/categories/data/categories_repository_impl.dart';
 import 'package:kharcha/features/categories/domain/categories_repository.dart';
@@ -25,6 +26,10 @@ abstract class RegisterModule {
   /// The database key in the Keychain.
   @lazySingleton
   KeyStore get keyStore => KeyStore();
+
+  /// Writes files and opens the share sheet.
+  @lazySingleton
+  FileSharer get fileSharer => const FileSharer();
 
   /// Entity id generator.
   @lazySingleton

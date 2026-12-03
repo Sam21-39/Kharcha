@@ -27,6 +27,9 @@ Future<void> bootstrap(Env env) async {
     db = await AppDatabase.open(getIt<KeyStore>());
     getIt.registerSingleton<AppDatabase>(db, dispose: (d) => d.close());
     await prepareLocalData();
+    // Before the router exists, so a fresh install never flashes Home.
+    getIt<AppState>().onboarded =
+        (await getIt<ProfileRepository>().ensureProfile()).onboarded;
   } on Object {
     // A white screen would give no hint; show one line, then still report.
     runApp(const BootErrorScreen());

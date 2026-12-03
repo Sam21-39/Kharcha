@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kharcha/core/design/k_icons.g.dart';
@@ -306,6 +308,33 @@ void main() {
       expect(
         tester.getSize(find.byType(KFormRow).first).height,
         greaterThanOrEqualTo(KSize.row),
+      );
+    });
+
+    testWidgets('a disabled row ignores taps and says it is unavailable', (
+      tester,
+    ) async {
+      var taps = 0;
+      await pumpK(
+        tester,
+        KFormList(
+          children: [
+            KFormRow(
+              label: 'Recurring',
+              value: 'Soon',
+              enabled: false,
+              leading: const SizedBox.square(dimension: 8),
+              onTap: () => taps++,
+            ),
+          ],
+        ),
+      );
+      await tester.tap(find.text('Recurring'));
+      expect(taps, 0);
+      expect(find.bySemanticsLabel('Recurring, Soon'), findsOneWidget);
+      expect(
+        flagsOf(tester, find.bySemanticsLabel('Recurring, Soon')).isEnabled,
+        Tristate.isFalse,
       );
     });
   });

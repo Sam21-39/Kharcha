@@ -6,13 +6,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kharcha/app/app.dart';
 import 'package:kharcha/app/app_state.dart';
+import 'package:kharcha/app/di/injection.dart';
 import 'package:kharcha/app/router/app_router.dart';
 import 'package:kharcha/app/router/routes.dart';
 import 'package:kharcha/core/design/widgets/k_chip.dart';
+import 'package:kharcha/core/design/widgets/k_payer_badge.dart';
 import 'package:kharcha/core/money/inr_format.dart';
 import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/features/categories/presentation/widgets/category_picker_sheet.dart';
 import 'package:kharcha/features/entries/domain/kind.dart';
+import 'package:kharcha/features/entries/presentation/pages/edit_entry_page.dart';
+import 'package:kharcha/features/household/domain/profile_repository.dart';
 
 import '../support/test_env.dart';
 
@@ -233,6 +237,83 @@ void main() {
     await t.tap(find.text('Undo'));
     await t.pumpAndSettle();
     expect(await ids(t), ['e1']);
+  });
+
+  group('Board polish', () {
+    Future<void> named(WidgetTester t) => t.runAsync(() async {
+      final p = await profile();
+      await getIt<ProfileRepository>().save(
+        p.copyWith(nameA: 'Sumit', nameB: 'Sweta'),
+      );
+    });
+
+    testWidgets('Home: OK per day is whole rupees', (t) async {
+      await pumpApp(t, Routes.home);
+      // ₹79,000 over 29 days left (3 to 31 Dec) is ₹2,724.13 a day.
+      expect(find.text('₹2,724'), findsOneWidget);
+      expect(find.textContaining('2,724.'), findsNothing);
+    });
+
+    testWidgets('Activity: day headings are uppercase', (t) async {
+      await seedGroceries(t);
+      await pumpApp(t, Routes.activity);
+      expect(find.text('TODAY, 3 DEC'), findsOneWidget);
+    });
+
+    testWidgets('Edit: short category name, payer badge, Added by footer', (
+      t,
+    ) async {
+      await named(t);
+      await seedGroceries(t);
+      await pumpApp(t, Routes.entry('e1'));
+      final page = find.byType(EditEntryPage);
+      Finder onPage(String text) =>
+          find.descendant(of: page, matching: find.text(text));
+      expect(onPage('Groceries'), findsOneWidget);
+      expect(onPage('Groceries & Daily Needs'), findsNothing);
+      // Who paid: the badge sits beside the name.
+      final row = find.ancestor(
+        of: find.text('Sumit'),
+        matching: find.byType(Row),
+      );
+      expect(
+        find.descendant(of: row.first, matching: find.byType(KPayerBadge)),
+        findsOneWidget,
+      );
+      await t.ensureVisible(find.textContaining('Added by'));
+      expect(find.textContaining('Added by Sumit · 3 Dec,'), findsOneWidget);
+      expect(find.textContaining('Saved '), findsNothing);
+    });
+
+    testWidgets('Edit: no payer name falls back to Saved footer', (t) async {
+      await seedGroceries(t);
+      await pumpApp(t, Routes.entry('e1'));
+      await t.ensureVisible(find.textContaining('Saved '));
+      expect(find.textContaining('Added by'), findsNothing);
+    });
+
+    testWidgets('Edit: amount header is centred', (t) async {
+      await seedGroceries(t);
+      await pumpApp(t, Routes.entry('e1'));
+      final header = t.getCenter(
+        find
+            .descendant(
+              of: find.byType(EditEntryPage),
+              matching: find.text('₹450'),
+            )
+            .first,
+      );
+      expect(header.dx, closeTo(215, 1));
+    });
+
+    testWidgets('Add: the page behind is dimmed, not hidden', (t) async {
+      await pumpApp(t, Routes.add);
+      // Home is still in the tree under the sheet.
+      expect(
+        find.text('Left to spend in December', skipOffstage: false),
+        findsOneWidget,
+      );
+    });
   });
 
   group('Home status', () {

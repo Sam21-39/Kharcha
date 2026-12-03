@@ -199,7 +199,7 @@ class _ActivityViewState extends State<_ActivityView> {
                               Semantics(
                                 header: true,
                                 child: Text(
-                                  dayHeading(d.day, state.today),
+                                  dayHeading(d.day, state.today).toUpperCase(),
                                   style: KText.footnote.copyWith(
                                     color: KColors.ink2.resolveFrom(context),
                                   ),

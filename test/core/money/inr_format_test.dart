@@ -28,4 +28,10 @@ void main() {
     expect(formatInr(const Paise(-1490000050)), '-₹1,49,00,000.50');
     expect(formatInr(const Paise(-5)), '-₹0.05');
   });
+
+  test('formatInrWhole drops paise without rounding up', () {
+    expect(formatInrWhole(const Paise(272413)), '₹2,724');
+    expect(formatInrWhole(const Paise(77499)), '₹774');
+    expect(formatInrWhole(const Paise(14900000)), '₹1,49,000');
+  });
 }

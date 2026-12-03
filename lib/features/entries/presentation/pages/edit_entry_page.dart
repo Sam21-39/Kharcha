@@ -27,6 +27,7 @@ import 'package:kharcha/features/entries/domain/payer.dart';
 import 'package:kharcha/features/entries/domain/split.dart';
 import 'package:kharcha/features/entries/presentation/cubit/edit_entry_cubit.dart';
 import 'package:kharcha/features/entries/presentation/cubit/edit_entry_state.dart';
+import 'package:kharcha/features/entries/presentation/widgets/entry_row.dart';
 
 /// The editor at `/entry/:id`: every field of one entry, Save, and Delete.
 class EditEntryPage extends StatelessWidget {
@@ -148,7 +149,7 @@ class _EditView extends StatelessWidget {
                       const SizedBox(height: KSpace.s4),
                       KFormList(
                         header: 'Repeat',
-                        footer: _savedAt(s.original?.clientModifiedAt),
+                        footer: _footer(s),
                         children: [
                           KFormRow(
                             label: 'Repeat every month',
@@ -188,8 +189,18 @@ class _EditView extends StatelessWidget {
   }
 }
 
-String? _savedAt(DateTime? at) =>
-    at == null ? null : 'Saved ${savedAtLabel(at)}';
+/// "Added by Sweta · 3 Dec, 9:42 pm" when a person paid and has a name (the
+/// entry carries no author, so the payer stands in); otherwise "Saved …".
+String? _footer(EditEntryState s) {
+  final e = s.original;
+  final at = e?.clientModifiedAt;
+  if (e == null || at == null) return null;
+  final who = e.payer == Payer.j ? '' : s.names.name(e.payer);
+  final named = who.isNotEmpty && who != 'Person A' && who != 'Person B';
+  return named
+      ? 'Added by $who · ${savedAtLabel(at)}'
+      : 'Saved ${savedAtLabel(at)}';
+}
 
 class _Header extends StatelessWidget {
   const new({required this.entry, required this.state});
@@ -205,9 +216,8 @@ class _Header extends StatelessWidget {
         .firstOrNull;
     final title = note.isNotEmpty ? note : cat?.name ?? entry.incomeSource;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: KSpace.s4),
+      padding: const EdgeInsets.only(top: KSpace.s4, bottom: KSpace.s2),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             formatInr(entry.amount),
@@ -315,7 +325,7 @@ class _FormState extends State<_Form> {
         ),
         KFormRow(
           label: income ? 'Source' : 'Category',
-          value: income ? e.incomeSource : cat?.name,
+          value: income ? e.incomeSource : cat?.shortName,
           chevron: true,
           onTap: () => unawaited(_chooseCategory(context, e)),
         ),
@@ -328,6 +338,23 @@ class _FormState extends State<_Form> {
         KFormRow(
           label: income ? 'Received by' : 'Who paid',
           value: s.names.name(e.payer),
+          trailing: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            spacing: KSpace.s2,
+            children: [
+              payerBadge(e.payer, s.names),
+              Flexible(
+                child: Text(
+                  s.names.name(e.payer),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: KText.body.copyWith(
+                    color: KColors.ink2.resolveFrom(context),
+                  ),
+                ),
+              ),
+            ],
+          ),
           chevron: true,
           onTap: () => unawaited(_choosePayer(context)),
         ),

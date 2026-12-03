@@ -15,6 +15,24 @@ abstract final class Routes {
   /// Settings tab.
   static const settings = '/settings';
 
+  /// Welcome, the first onboarding step.
+  static const onboarding = '/onboarding';
+
+  /// Onboarding: the two names.
+  static const onboardingHousehold = '/onboarding/household';
+
+  /// Onboarding: monthly budgets.
+  static const onboardingBudgets = '/onboarding/budgets';
+
+  /// Onboarding: Face ID and reminder toggles.
+  static const onboardingPermissions = '/onboarding/permissions';
+
+  /// The two names, from Settings.
+  static const household = '/settings/household';
+
+  /// Category management, from Settings.
+  static const categories = '/settings/categories';
+
   /// Add sheet.
   static const add = '/add';
 

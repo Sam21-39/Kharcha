@@ -86,7 +86,7 @@ KSummaryCard summaryCardFor(HomeReady state) {
     status: status,
     statusLabel: statusLabel,
     stats: [
-      KStat(value: formatInr(s.okPerDay), label: 'OK per day'),
+      KStat(value: formatInrWhole(s.okPerDay), label: 'OK per day'),
       KStat(
         value: s.income > Paise.zero
             ? '+${formatInr(s.income)}'

@@ -135,7 +135,7 @@ Needs before starting: Q2 (replace mode); a copy of the real Sheet and a CSV exp
 
 | ID | Who | Task | Verify |
 |---|---|---|---|
-| M4-T1 | S | `ImportCsv` (G§11 steps 1–6) as pure functions with tests built from the real file's shape. | BOM, semicolon delimiter, `1,49,000`, `03/04/2027`, unreadable rows counted |
+| M4-T1 | S | `ImportCsv` (G§11 steps 1–6) as pure functions with tests built from the real file's shape. TODO: strip the leading `'` the export adds to text cells starting with = + - @ tab CR (`csvText`). | BOM, semicolon delimiter, `1,49,000`, `03/04/2027`, unreadable rows counted |
 | M4-T2 | S | `ImportCubit`, `ImportPreviewPage` (board 19) with `file_picker`, unknown-category mapping, "Imported N entries" toast (board 21). | Importing the same file twice adds 0 |
 | M4-T3 | S | Replace mode (boards 20; C9): toggle, `KAlert` with both counts, soft delete and insert in one transaction. Skip if Q2 says no. | Forced failure mid-import leaves the original entries untouched |
 | M4-T4 | S | `ImportStartPage` (board 26) in onboarding; "Import from Sheets" button on the Home empty state. | "Start fresh" continues with no import |

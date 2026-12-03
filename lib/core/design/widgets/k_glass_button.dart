@@ -46,7 +46,8 @@ class KGlassButton extends StatelessWidget {
   final VoidCallback? onLongPress;
 
   void _tap() {
-    unawaited(HapticFeedback.lightImpact());
+    // Light impact on the add button only (design README).
+    if (tinted && size == KSize.add) unawaited(HapticFeedback.lightImpact());
     onPressed();
   }
 

@@ -66,7 +66,8 @@ void main() {
 
     await tester.tap(_tab('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Settings row 1'), findsOneWidget);
+    // The real Settings page, drawn from the start.
+    expect(find.text('MONEY'), findsOneWidget);
     expect(_scroll(tester), 0);
 
     await tester.tap(_tab('Insights'));
