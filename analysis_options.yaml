@@ -1,0 +1,14 @@
+include: package:very_good_analysis/analysis_options.yaml
+
+# App, not a published package: doc comments only where the contract is non-obvious.
+linter:
+  rules:
+    public_member_api_docs: false
+
+analyzer:
+  exclude:
+    - build/**
+    - ios/**
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/*.config.dart"

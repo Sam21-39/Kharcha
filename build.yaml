@@ -1,0 +1,7 @@
+# Drift's store_date_time_values_as_text joins this file in M1 (G§9.1).
+targets:
+  $default:
+    builders:
+      injectable_generator:injectable_builder:
+        generate_for:
+          - lib/**

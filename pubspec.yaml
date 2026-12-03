@@ -1,0 +1,36 @@
+name: kharcha
+description: "Kharcha: household expense tracker."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  adaptive_platform_ui: 1.0.2
+  clock: ^1.1.3
+  cupertino_ui: ^1.1.7
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.2
+  flutter_svg: ^2.5.1
+  get_it: ^9.3.0
+  go_router: ^18.1.5
+  injectable: ^3.0.0
+  intl: ^0.20.3
+
+dev_dependencies:
+  bloc_test: ^10.0.1
+  build_runner: ^2.16.1
+  dart_style: ^3.1.14
+  flutter_test:
+    sdk: flutter
+  injectable_generator: ^3.1.3
+  mocktail: ^1.0.5
+  very_good_analysis: ^11.1.0
+
+flutter:
+  assets:
+    - assets/icons/heroicons/
+  config:
+    enable-swift-package-manager: true

@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # .fvmrc is the single source of the Flutter version.
+      - name: Read Flutter version from .fvmrc
+        id: fvm
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          channel: stable
+          cache: true
+
+      # Same commands as GUIDELINES.md section 14, first block.
+      - run: flutter pub get
+      - run: dart run build_runner build --delete-conflicting-outputs
+      # Committed generated files must match what the generators produce.
+      - run: git diff --exit-code
+      - run: dart format --set-exit-if-changed lib test tool
+      - run: flutter analyze --fatal-infos
+      - run: flutter test --coverage

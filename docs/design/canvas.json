@@ -1,0 +1,487 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-03T03:41:03Z"
+ },
+ "title": "Kharcha App Screens",
+ "launch": {
+  "view": "canvas",
+  "page": "app"
+ },
+ "pages": [
+  {
+   "id": "app",
+   "name": "App"
+  },
+  {
+   "id": "onboarding",
+   "name": "Onboarding"
+  },
+  {
+   "id": "states",
+   "name": "States"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Home",
+   "page": "app",
+   "is_interactive": true
+  },
+  "AddExpense.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Add expense",
+   "page": "app",
+   "is_interactive": true
+  },
+  "AddDetails.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Add expense: details",
+   "page": "app",
+   "is_interactive": true
+  },
+  "CategoryPicker.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Pick a category",
+   "page": "app",
+   "is_interactive": true
+  },
+  "HomeSaved.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Home: saved toast",
+   "page": "app",
+   "is_interactive": true
+  },
+  "AddIncome.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Add income",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Activity.dc.html": {
+   "x": 0,
+   "y": 1164,
+   "w": 390,
+   "h": 844,
+   "title": "Activity",
+   "page": "app",
+   "is_interactive": true
+  },
+  "EditEntry.dc.html": {
+   "x": 470,
+   "y": 1164,
+   "w": 390,
+   "h": 844,
+   "title": "Edit entry",
+   "page": "app",
+   "is_interactive": true
+  },
+  "DeleteAlert.dc.html": {
+   "x": 940,
+   "y": 1164,
+   "w": 390,
+   "h": 844,
+   "title": "Delete confirm",
+   "page": "app",
+   "is_interactive": true
+  },
+  "ActivityDeleted.dc.html": {
+   "x": 1410,
+   "y": 1164,
+   "w": 390,
+   "h": 844,
+   "title": "Activity: deleted, undo",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Insights.dc.html": {
+   "x": 0,
+   "y": 2328,
+   "w": 390,
+   "h": 844,
+   "title": "Insights",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Budgets.dc.html": {
+   "x": 470,
+   "y": 2328,
+   "w": 390,
+   "h": 844,
+   "title": "Budgets",
+   "page": "app",
+   "is_interactive": true
+  },
+  "BudgetEdit.dc.html": {
+   "x": 940,
+   "y": 2328,
+   "w": 390,
+   "h": 844,
+   "title": "Edit budgets",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Recurring.dc.html": {
+   "x": 1410,
+   "y": 2328,
+   "w": 390,
+   "h": 844,
+   "title": "Recurring",
+   "page": "app",
+   "is_interactive": true
+  },
+  "SettleUp.dc.html": {
+   "x": 1880,
+   "y": 2328,
+   "w": 390,
+   "h": 844,
+   "title": "Settle up",
+   "page": "app",
+   "is_interactive": true
+  },
+  "SettledToast.dc.html": {
+   "x": 2350,
+   "y": 2328,
+   "w": 390,
+   "h": 844,
+   "title": "Settle up: settled",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Settings.dc.html": {
+   "x": 0,
+   "y": 3492,
+   "w": 390,
+   "h": 844,
+   "title": "Settings",
+   "page": "app",
+   "is_interactive": true
+  },
+  "DataSync.dc.html": {
+   "x": 470,
+   "y": 3492,
+   "w": 390,
+   "h": 844,
+   "title": "Google Sheet sync",
+   "page": "app",
+   "is_interactive": true
+  },
+  "ImportPreview.dc.html": {
+   "x": 940,
+   "y": 3492,
+   "w": 390,
+   "h": 844,
+   "title": "Import CSV: preview",
+   "page": "app",
+   "is_interactive": true
+  },
+  "ImportReplace.dc.html": {
+   "x": 1410,
+   "y": 3492,
+   "w": 390,
+   "h": 844,
+   "title": "Import: replace confirm",
+   "page": "app",
+   "is_interactive": true
+  },
+  "HomeImported.dc.html": {
+   "x": 1880,
+   "y": 3492,
+   "w": 390,
+   "h": 844,
+   "title": "Home: import done",
+   "page": "app",
+   "is_interactive": true
+  },
+  "ExportSheet.dc.html": {
+   "x": 2350,
+   "y": 3492,
+   "w": 390,
+   "h": 844,
+   "title": "Export options",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Reminder.dc.html": {
+   "x": 2820,
+   "y": 3492,
+   "w": 390,
+   "h": 844,
+   "title": "Daily reminder",
+   "page": "app",
+   "is_interactive": true
+  },
+  "Welcome.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Welcome",
+   "page": "onboarding",
+   "is_interactive": true
+  },
+  "SignIn.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Sign in",
+   "page": "onboarding",
+   "is_interactive": true
+  },
+  "ImportStart.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Bring your data",
+   "page": "onboarding",
+   "is_interactive": true
+  },
+  "Household.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Your household",
+   "page": "onboarding",
+   "is_interactive": true
+  },
+  "BudgetsSetup.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Monthly budgets",
+   "page": "onboarding",
+   "is_interactive": true
+  },
+  "Permissions.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Privacy and reminders",
+   "page": "onboarding",
+   "is_interactive": true
+  },
+  "JoinHousehold.dc.html": {
+   "x": 2820,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Join a household",
+   "page": "onboarding",
+   "is_interactive": true
+  },
+  "HomeEmpty.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Home: new month, empty",
+   "page": "states",
+   "is_interactive": true
+  },
+  "AddEmpty.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Add expense: nothing typed",
+   "page": "states",
+   "is_interactive": true
+  },
+  "ActivityNoResults.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Activity: no results",
+   "page": "states",
+   "is_interactive": true
+  },
+  "HomeOver.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Home: over budget",
+   "page": "states",
+   "is_interactive": true
+  },
+  "SyncError.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Sync error",
+   "page": "states",
+   "is_interactive": true
+  },
+  "Lock.dc.html": {
+   "x": 0,
+   "y": 1164,
+   "w": 390,
+   "h": 844,
+   "title": "Face ID lock",
+   "page": "states",
+   "is_interactive": true
+  },
+  "HomeScreen.dc.html": {
+   "x": 470,
+   "y": 1164,
+   "w": 390,
+   "h": 844,
+   "title": "Widget and reminder",
+   "page": "states",
+   "is_interactive": true
+  },
+  "HomeDark.dc.html": {
+   "x": 940,
+   "y": 1164,
+   "w": 390,
+   "h": 844,
+   "title": "Home: dark",
+   "page": "states",
+   "is_interactive": true
+  },
+  "AddExpenseDark.dc.html": {
+   "x": 1410,
+   "y": 1164,
+   "w": 390,
+   "h": 844,
+   "title": "Add expense: dark",
+   "page": "states",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "AddExpense.dc.html",
+  "AddDetails.dc.html",
+  "CategoryPicker.dc.html",
+  "HomeSaved.dc.html",
+  "AddIncome.dc.html",
+  "Activity.dc.html",
+  "EditEntry.dc.html",
+  "DeleteAlert.dc.html",
+  "ActivityDeleted.dc.html",
+  "Insights.dc.html",
+  "Budgets.dc.html",
+  "BudgetEdit.dc.html",
+  "Recurring.dc.html",
+  "SettleUp.dc.html",
+  "SettledToast.dc.html",
+  "Settings.dc.html",
+  "DataSync.dc.html",
+  "ImportPreview.dc.html",
+  "ImportReplace.dc.html",
+  "HomeImported.dc.html",
+  "ExportSheet.dc.html",
+  "Reminder.dc.html",
+  "Welcome.dc.html",
+  "SignIn.dc.html",
+  "ImportStart.dc.html",
+  "Household.dc.html",
+  "BudgetsSetup.dc.html",
+  "Permissions.dc.html",
+  "JoinHousehold.dc.html",
+  "HomeEmpty.dc.html",
+  "AddEmpty.dc.html",
+  "ActivityNoResults.dc.html",
+  "HomeOver.dc.html",
+  "SyncError.dc.html",
+  "Lock.dc.html",
+  "HomeScreen.dc.html",
+  "HomeDark.dc.html",
+  "AddExpenseDark.dc.html"
+ ],
+ "notes": {
+  "app-r0": {
+   "x": 0,
+   "y": -300,
+   "text": "Home and adding an entry",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app"
+  },
+  "app-r1": {
+   "x": 0,
+   "y": 864,
+   "text": "Activity and editing",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "app"
+  },
+  "app-r2": {
+   "x": 0,
+   "y": 2028,
+   "text": "Insights, budgets, recurring, settle up",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "app"
+  },
+  "app-r3": {
+   "x": 0,
+   "y": 3192,
+   "text": "Settings, sync, import and export",
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "app"
+  },
+  "onboarding-r0": {
+   "x": 0,
+   "y": -300,
+   "text": "Onboarding: first launch and joining a partner",
+   "kind": "title1",
+   "maxW": 3210,
+   "page": "onboarding"
+  },
+  "states-r0": {
+   "x": 0,
+   "y": -300,
+   "text": "Empty, over budget and error states",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "states"
+  },
+  "states-r1": {
+   "x": 0,
+   "y": 864,
+   "text": "Lock, widget and dark mode",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "states"
+  }
+ },
+ "designSystems": [
+  {
+   "title": "Kharcha Design System",
+   "namespace": "kharcha",
+   "artifact": "https://claude.ai/artifact/RDTk3ChQZvy6Pc7ZNCJYZJ",
+   "version": "1796268508-91ff",
+   "copiedAt": "2026-12-03T03:41:03Z"
+  }
+ ]
+}

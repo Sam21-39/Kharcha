@@ -1,0 +1,6 @@
+{
+  "SUPABASE_URL": "https://YOUR-PROJECT.supabase.co",
+  "SUPABASE_ANON_KEY": "YOUR-ANON-KEY",
+  "GOOGLE_IOS_CLIENT_ID": "YOUR-IOS-CLIENT-ID.apps.googleusercontent.com",
+  "GOOGLE_WEB_CLIENT_ID": "YOUR-WEB-CLIENT-ID.apps.googleusercontent.com"
+}
