@@ -98,7 +98,7 @@ Each check is something the user or the reviewer can run or see. Commands are in
 3. Home numbers match `computeMonthSummary` unit tests, including the 85% and over-budget boundaries.
 4. Activity groups by day with day totals, filters by kind and payer, searches with a 300 ms debounce, and shows the no-results state.
 5. Edit and delete work; delete shows the confirm alert, then a toast with Undo that restores the entry.
-6. The database file is not readable by the `sqlite3` CLI without the key; the cipher check asserts in debug.
+6. The database file is not readable by the `sqlite3` CLI without the key; the cipher check throws in every build mode, release included.
 7. Every repository write creates its outbox row in the same transaction (test proves atomicity on failure).
 8. CSV export of a month opens the share sheet with two files in the Sheet's column order.
 9. TestFlight (or a local release build) of the prod flavor runs on the phone.

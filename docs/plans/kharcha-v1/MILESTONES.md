@@ -53,7 +53,7 @@ Needs before starting: Q1 (cipher), Q5 (three budgets), Q7 (delete copy).
 | ID | Who | Task | Verify |
 |---|---|---|---|
 | M1-T1 | S | Core types: `Paise`, `formatInr`, `amount_parser.dart`, `MonthKey`, `date_labels.dart`, `Result`/`Failure`, `IdGenerator` (v7, v5 with the committed namespace). All with unit tests. | ₹1,49,000 formats correctly; "Today", "Yesterday", "3 Dec" |
-| M1-T2 | S | Encryption: `sqlite3` hook block in `pubspec.yaml`, `KeyStore`, `AppDatabase.open` with the cipher assert and the unreadable-file path (G§9.1). | Opening the file with the system `sqlite3` CLI fails; the unreadable path renames and never deletes (test with a wrong key) |
+| M1-T2 | S | Encryption: `sqlite3` hook block in `pubspec.yaml`, `KeyStore`, `AppDatabase.open` with the cipher check (throws in every build) and the unreadable-file path (G§9.1). | Opening the file with the system `sqlite3` CLI fails; the unreadable path renames and never deletes (test with a wrong key) |
 | M1-T3 | S | Drift tables and `AppDatabase` at schema version 1 (G§9.2), check constraints, indexes. | Constraint tests reject bad `kind`, zero amount, 201-char note |
 | M1-T4 | S | `SyncedWriter` (G§9.3) and its atomicity test. | Forced failure after the row write leaves neither row nor outbox entry |
 | M1-T5 | S | `local_profile` DAO and `ProfileRepository`; first-launch creation of `household_id`. | Single row invariant holds |

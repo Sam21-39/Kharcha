@@ -356,9 +356,9 @@ hooks:
 `AppDatabase.open(KeyStore keys)`:
 
 1. Resolve `<Application Support>/kharcha.db`.
-2. Open with `NativeDatabase.createInBackground(file, setup: (raw) { assert(raw.select('PRAGMA cipher;').isNotEmpty); raw.execute("PRAGMA key = \"x'$hexKey'\";"); raw.execute('PRAGMA foreign_keys = ON;'); })`.
+2. Open with `NativeDatabase.createInBackground(file, setup: ...)`; `setup` throws `StateError` in every mode (release too) if `PRAGMA cipher;` is empty, rejects a key that is not 64 lowercase hex characters, then runs `PRAGMA hexkey = '$hexKey';` (not `PRAGMA key = "x'..'"`, which under chacha20 is only a passphrase spelled like a raw key) and `PRAGMA foreign_keys = ON;`.
 3. Run `SELECT count(*) FROM sqlite_master` to prove the key is right.
-4. If the file exists and either the key is missing or step 3 throws: close, rename the file to `kharcha.db.unreadable-<epochSeconds>`, create a fresh database, and set a flag that `app.dart` turns into an alert ("Kharcha couldn't open its saved data on this phone…"). Never delete the old file.
+4. If the file exists and either the key is missing or step 3 throws `SqliteException` result 26 (not a database; unwrap `DriftRemoteException.remoteCause`): close, rename the file and its `-journal`/`-wal`/`-shm` sidecars to `<name>.unreadable-<epochSeconds>` (add `-1`, `-2` if taken), create a fresh database, and set a flag that `app.dart` turns into an alert ("Kharcha couldn't open its saved data on this phone…"). Never delete the old file. Any other failure is rethrown with the file untouched.
 
 `build.yaml` sets drift's `store_date_time_values_as_text: true` so timestamps are ISO-8601 UTC text and match what Supabase sends.
 
@@ -599,7 +599,7 @@ App-wide cubits provided above the router: `ToastCubit`, `SyncCubit` (M3), `Auth
 
 | Level | Tools | Must cover |
 |---|---|---|
-| Unit (pure Dart) | `test`, `clock` | `computeMonthSummary` (no budget, 84.9%, 85%, 100%, over, past month, savings excluded); `computeSettleUp` (the ₹850 sample, joint ignored, transfer offsets, both directions); `Paise` maths; `formatInr` (₹1,49,000, paise shown only when present); amount parser; `MonthKey`; date labels; recurring id determinism; CSV parse, header mapping, duplicate key, date ambiguity; Sheets row hash and diff decisions; token and icon generators (golden output for a small fixture) |
+| Unit (pure Dart) | `test`, `clock` | `computeMonthSummary` (given every category incl. deleted, archived budgets excluded; no budget, 84.9%, 85%, 100%, over, past month, savings excluded); `computeSettleUp` (the ₹850 sample, joint ignored, transfer offsets, both directions); `Paise` maths; `formatInr` (₹1,49,000, paise shown only when present); amount parser; `MonthKey`; date labels; recurring id determinism; CSV parse, header mapping, duplicate key, date ambiguity; Sheets row hash and diff decisions; token and icon generators (golden output for a small fixture) |
 | Database | `NativeDatabase.memory()` | DAOs; check constraints reject bad values; `SyncedWriter` writes both rows or neither (force a failure inside the transaction); seed inserts 13; schema migration test once version 2 exists |
 | Bloc and cubit | `bloc_test`, `mocktail` | Every transition in §12.3; `droppable` Save emits one write for two taps; search debounce; Undo restores |
 | Sync | `FakeSyncGateway` | Batching at 200; outbox rows queued mid-push survive; pending-outbox-wins; LWW both ways; cursor overlap applies nothing twice; paging past 500; two devices converge after interleaved offline edits; recurring generated on both yields one row; join replaces local data only after confirm |

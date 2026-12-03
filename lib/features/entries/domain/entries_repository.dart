@@ -1,0 +1,33 @@
+import 'package:kharcha/core/result/failure.dart';
+import 'package:kharcha/core/result/result.dart';
+import 'package:kharcha/core/time/month_key.dart';
+import 'package:kharcha/features/entries/domain/entry.dart';
+
+/// Reads and writes entries. Deleted entries never appear in streams.
+abstract class EntriesRepository {
+  /// Adds [entry].
+  Future<void> create(Entry entry);
+
+  /// Overwrites the live entry with the same id. A missing or deleted id
+  /// gives [NotFoundFailure]; [restore] is the only way back from deleted.
+  Future<Result<void>> update(Entry entry);
+
+  /// Marks [id] deleted.
+  Future<void> softDelete(String id);
+
+  /// Brings back a deleted entry, same id.
+  Future<void> restore(String id);
+
+  /// Entries in [month], newest first.
+  Stream<List<Entry>> watchMonth(MonthKey month);
+
+  /// Entries on the calendar [day], newest first.
+  Stream<List<Entry>> watchDay(DateTime day);
+
+  /// One entry, or null if missing or deleted.
+  Stream<Entry?> watchById(String id);
+
+  /// Entries whose note contains [query] (any case) or whose amount equals
+  /// [query] read as rupees, newest first.
+  Stream<List<Entry>> search(String query);
+}
