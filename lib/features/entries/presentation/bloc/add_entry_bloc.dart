@@ -18,6 +18,9 @@ import 'package:kharcha/features/entries/presentation/bloc/add_entry_event.dart'
 import 'package:kharcha/features/entries/presentation/bloc/add_entry_state.dart';
 import 'package:kharcha/features/household/domain/payer_names.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
+import 'package:kharcha/features/recurring/domain/use_cases/generate_recurring.dart';
+import 'package:kharcha/features/recurring/domain/use_cases/occurrences.dart';
 
 // Nine digits is ₹99,99,99,999, far past anything a household spends, and
 // keeps the paise value inside 53 bits.
@@ -37,6 +40,8 @@ class AddEntryBloc extends Bloc<AddEntryEvent, AddEntryState> {
     this._ids,
     Clock clock,
     this._toasts,
+    this._recurring,
+    this._generate,
   ) : super(
         AddEntryState(
           today: dateOnly(clock.now()),
@@ -81,6 +86,8 @@ class AddEntryBloc extends Bloc<AddEntryEvent, AddEntryState> {
   final ProfileRepository _profiles;
   final IdGenerator _ids;
   final ToastCubit _toasts;
+  final RecurringRepository _recurring;
+  final GenerateRecurring _generate;
 
   Future<void> _onStarted(
     AddEntryStarted event,
@@ -106,6 +113,7 @@ class AddEntryBloc extends Bloc<AddEntryEvent, AddEntryState> {
       emit(
         state.copyWith(
           kind: event.kind,
+          repeat: event.repeat,
           categories: cats,
           names: names,
           payer: names.self,
@@ -142,7 +150,7 @@ class AddEntryBloc extends Bloc<AddEntryEvent, AddEntryState> {
       final profile = await _profiles.ensureProfile();
       final expense = s.kind == Kind.expense;
       final note = s.note.trim();
-      final entry = Entry(
+      var entry = Entry(
         id: _ids.newId(),
         householdId: profile.householdId,
         kind: s.kind,
@@ -156,7 +164,22 @@ class AddEntryBloc extends Bloc<AddEntryEvent, AddEntryState> {
         note: note.isEmpty ? null : note,
       );
       final over = expense && await _pushesOverBudget(entry, s);
-      await _entries.create(entry);
+      // Rule and entry commit together: no rule without its entry.
+      final rule = s.repeat ? ruleFromEntry(entry, _ids.newId()) : null;
+      if (rule != null) {
+        entry = entry.copyWith(recurringRuleId: rule.id);
+        await _entries.createWithRule(entry, rule);
+      } else {
+        await _entries.create(entry);
+      }
+      if (rule != null) {
+        // Months between a back-dated entry and today, if any, show now.
+        try {
+          await _generate();
+        } on Object {
+          // Retried on the next launch, resume or midnight.
+        }
+      }
       if (expense && profile.lastPaymentMode != s.paymentMode) {
         // The entry is written; failing to remember the mode must not look
         // like a failed save, or a retry would write the entry twice.
@@ -174,7 +197,16 @@ class AddEntryBloc extends Bloc<AddEntryEvent, AddEntryState> {
               ? 'Saved ${formatInr(entry.amount)} to ${s.category!.shortName}'
               : 'Saved +${formatInr(entry.amount)} as ${s.incomeSource}',
           actionLabel: 'Undo',
-          onAction: () => _entries.softDelete(entry.id),
+          onAction: () async {
+            await _entries.softDelete(entry.id);
+            if (rule == null) return;
+            // Rule first, so nothing new is added; then the months it filled
+            // in for a back-dated entry.
+            await _recurring.softDelete(rule.id);
+            for (final e in await _entries.watchAll().first) {
+              if (e.recurringRuleId == rule.id) await _entries.softDelete(e.id);
+            }
+          },
         ),
       );
       emit(s.copyWith(status: AddEntryStatus.saved, pushedOverBudget: over));

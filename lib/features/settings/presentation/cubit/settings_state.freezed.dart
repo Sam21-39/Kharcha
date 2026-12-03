@@ -120,11 +120,11 @@ return ready(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( Profile profile,  Paise budgetTotal,  int categoryCount)?  ready,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  loading,TResult Function( Profile profile,  Paise budgetTotal,  int categoryCount,  int recurringCount)?  ready,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SettingsLoading() when loading != null:
 return loading();case SettingsReady() when ready != null:
-return ready(_that.profile,_that.budgetTotal,_that.categoryCount);case _:
+return ready(_that.profile,_that.budgetTotal,_that.categoryCount,_that.recurringCount);case _:
   return orElse();
 
 }
@@ -142,11 +142,11 @@ return ready(_that.profile,_that.budgetTotal,_that.categoryCount);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( Profile profile,  Paise budgetTotal,  int categoryCount)  ready,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  loading,required TResult Function( Profile profile,  Paise budgetTotal,  int categoryCount,  int recurringCount)  ready,}) {final _that = this;
 switch (_that) {
 case SettingsLoading():
 return loading();case SettingsReady():
-return ready(_that.profile,_that.budgetTotal,_that.categoryCount);}
+return ready(_that.profile,_that.budgetTotal,_that.categoryCount,_that.recurringCount);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +160,11 @@ return ready(_that.profile,_that.budgetTotal,_that.categoryCount);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( Profile profile,  Paise budgetTotal,  int categoryCount)?  ready,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  loading,TResult? Function( Profile profile,  Paise budgetTotal,  int categoryCount,  int recurringCount)?  ready,}) {final _that = this;
 switch (_that) {
 case SettingsLoading() when loading != null:
 return loading();case SettingsReady() when ready != null:
-return ready(_that.profile,_that.budgetTotal,_that.categoryCount);case _:
+return ready(_that.profile,_that.budgetTotal,_that.categoryCount,_that.recurringCount);case _:
   return null;
 
 }
@@ -208,7 +208,7 @@ String toString() {
 
 
 class SettingsReady implements SettingsState {
-  const SettingsReady({required this.profile, required this.budgetTotal, required this.categoryCount});
+  const SettingsReady({required this.profile, required this.budgetTotal, required this.categoryCount, required this.recurringCount});
   
 
  final  Profile profile;
@@ -216,6 +216,8 @@ class SettingsReady implements SettingsState {
  final  Paise budgetTotal;
 /// Categories that are not archived.
  final  int categoryCount;
+/// Recurring rules that are not deleted, paused ones included.
+ final  int recurringCount;
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
@@ -227,18 +229,18 @@ $SettingsReadyCopyWith<SettingsReady> get copyWith => _$SettingsReadyCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsReady&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.budgetTotal, budgetTotal) || other.budgetTotal == budgetTotal)&&(identical(other.categoryCount, categoryCount) || other.categoryCount == categoryCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SettingsReady&&(identical(other.profile, profile) || other.profile == profile)&&(identical(other.budgetTotal, budgetTotal) || other.budgetTotal == budgetTotal)&&(identical(other.categoryCount, categoryCount) || other.categoryCount == categoryCount)&&(identical(other.recurringCount, recurringCount) || other.recurringCount == recurringCount));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,profile,budgetTotal,categoryCount);
+    return Object.hash(runtimeType,profile,budgetTotal,categoryCount,recurringCount);
 }
 
 @override
 String toString() {
-    return 'SettingsState.ready(profile: $profile, budgetTotal: $budgetTotal, categoryCount: $categoryCount)';
+    return 'SettingsState.ready(profile: $profile, budgetTotal: $budgetTotal, categoryCount: $categoryCount, recurringCount: $recurringCount)';
 }
 
 
@@ -249,7 +251,7 @@ abstract mixin class $SettingsReadyCopyWith<$Res> implements $SettingsStateCopyW
   factory $SettingsReadyCopyWith(SettingsReady value, $Res Function(SettingsReady) _then) = _$SettingsReadyCopyWithImpl;
 @useResult
 $Res call({
- Profile profile, Paise budgetTotal, int categoryCount
+ Profile profile, Paise budgetTotal, int categoryCount, int recurringCount
 });
 
 
@@ -266,11 +268,12 @@ class _$SettingsReadyCopyWithImpl<$Res>
 
 /// Create a copy of SettingsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? profile = null,Object? budgetTotal = null,Object? categoryCount = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? profile = null,Object? budgetTotal = null,Object? categoryCount = null,Object? recurringCount = null,}) {
   return _then(SettingsReady(
 profile: null == profile ? _self.profile : profile // ignore: cast_nullable_to_non_nullable
 as Profile,budgetTotal: null == budgetTotal ? _self.budgetTotal : budgetTotal // ignore: cast_nullable_to_non_nullable
 as Paise,categoryCount: null == categoryCount ? _self.categoryCount : categoryCount // ignore: cast_nullable_to_non_nullable
+as int,recurringCount: null == recurringCount ? _self.recurringCount : recurringCount // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

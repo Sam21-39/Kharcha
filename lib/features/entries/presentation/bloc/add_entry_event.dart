@@ -10,11 +10,14 @@ sealed class AddEntryEvent {
 
 /// Sheet opened: load defaults, categories ordered by use.
 final class AddEntryStarted extends AddEntryEvent {
-  /// Opens in [kind] mode.
-  const new(this.kind);
+  /// Opens in [kind] mode, with Repeat every month on when [repeat].
+  const new(this.kind, {this.repeat = false});
 
   /// Expense or income.
   final Kind kind;
+
+  /// Whether Repeat every month starts on.
+  final bool repeat;
 }
 
 /// A keypad key: "0" to "9" or "00".
@@ -104,7 +107,7 @@ final class AddEntryNoteChanged extends AddEntryEvent {
   final String note;
 }
 
-/// Repeat toggle flipped. Stored only; it takes effect in M2.
+/// Repeat toggle flipped. Save then creates a recurring rule.
 final class AddEntryRepeatChanged extends AddEntryEvent {
   /// Creates the event.
   const new({required this.repeat});

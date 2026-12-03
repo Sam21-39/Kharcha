@@ -146,8 +146,10 @@ class _SettingsView extends StatelessWidget {
                   KFormRow(
                     leading: _glyphTile(context, KIcons.arrowPathRoundedSquare),
                     label: 'Recurring',
-                    value: 'Soon',
-                    enabled: false,
+                    value: '${s.recurringCount}',
+                    chevron: true,
+                    onTap: () =>
+                        unawaited(context.push(Routes.settingsRecurring)),
                   ),
                   KFormRow(
                     leading: _glyphTile(context, KIcons.squaresPlus),

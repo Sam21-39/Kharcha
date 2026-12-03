@@ -14,6 +14,9 @@ import 'package:kharcha/features/entries/domain/entries_repository.dart';
 import 'package:kharcha/features/household/data/profile_dao.dart';
 import 'package:kharcha/features/household/data/profile_repository_impl.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
+import 'package:kharcha/features/recurring/data/recurring_dao.dart';
+import 'package:kharcha/features/recurring/data/recurring_repository_impl.dart';
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
 
 /// Objects the container cannot build itself. [AppDatabase] is not here: it
 /// opens asynchronously, so `bootstrap` registers it before first use.
@@ -50,6 +53,13 @@ abstract class RegisterModule {
     AppDatabase db,
     SyncedWriter writer,
   ) => CategoriesRepositoryImpl(db, CategoriesDao(db), writer);
+
+  /// Recurring rules.
+  @lazySingleton
+  RecurringRepository recurringRepository(
+    AppDatabase db,
+    SyncedWriter writer,
+  ) => RecurringRepositoryImpl(db, RecurringDao(db), writer);
 
   /// The local profile.
   @lazySingleton

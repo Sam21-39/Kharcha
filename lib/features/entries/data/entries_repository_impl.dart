@@ -10,6 +10,8 @@ import 'package:kharcha/features/entries/data/entries_dao.dart';
 import 'package:kharcha/features/entries/data/entry_mapper.dart';
 import 'package:kharcha/features/entries/domain/entries_repository.dart';
 import 'package:kharcha/features/entries/domain/entry.dart';
+import 'package:kharcha/features/recurring/data/recurring_mapper.dart';
+import 'package:kharcha/features/recurring/domain/recurring_rule.dart';
 
 /// Drift-backed [EntriesRepository].
 class EntriesRepositoryImpl implements EntriesRepository {
@@ -23,6 +25,31 @@ class EntriesRepositoryImpl implements EntriesRepository {
   @override
   Future<void> create(Entry entry) =>
       _writer.upsert(_db.entries, entryToCompanion(entry), entry.id);
+
+  @override
+  Future<void> createWithRule(Entry entry, RecurringRule rule) =>
+      _db.transaction(() async {
+        await _writer.upsert(
+          _db.recurringRules,
+          ruleToCompanion(rule),
+          rule.id,
+        );
+        await create(entry);
+      });
+
+  @override
+  Future<bool> exists(String id) async => await _dao.getAny(id) != null;
+
+  @override
+  Future<int> createAbsent(List<Entry> entries) => _db.transaction(() async {
+    var added = 0;
+    for (final e in entries) {
+      if (await _dao.getAny(e.id) != null) continue;
+      await create(e);
+      added++;
+    }
+    return added;
+  });
 
   @override
   Future<Result<void>> update(Entry entry) {

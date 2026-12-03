@@ -10,7 +10,7 @@ sealed class SettingsState with _$SettingsState {
   /// Before the profile and categories arrive.
   const factory loading() = SettingsLoading;
 
-  /// The profile plus the two figures on the Money rows.
+  /// The profile plus the figures on the Money rows.
   const factory ready({
     required Profile profile,
 
@@ -19,5 +19,8 @@ sealed class SettingsState with _$SettingsState {
 
     /// Categories that are not archived.
     required int categoryCount,
+
+    /// Recurring rules that are not deleted, paused ones included.
+    required int recurringCount,
   }) = SettingsReady;
 }

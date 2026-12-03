@@ -19,9 +19,10 @@ mixin _$EditEntryState {
  DateTime? get today;/// The entry as stored.
  Entry? get original;/// The entry with the user's edits (its amount is the last valid one).
  Entry? get draft;/// What is in the amount field.
- String get amountText;/// Repeat toggle. Not stored until recurring entries land (M2), so it
-/// never makes the form dirty.
- bool get repeat;/// Whether [draft] differs from [original] once both are normalized.
+ String get amountText;/// Repeat toggle: whether the entry has a rule once saved.
+ bool get repeat;/// The live rule the entry is linked to, if any; set by load.
+ String? get ruleId;/// Whether [draft] differs from [original] once both are normalized, or
+/// the repeat toggle differs from the stored rule.
  bool get dirty; PayerNames get names; List<Category> get categories;
 /// Create a copy of EditEntryState
 /// with the given fields replaced by the non-null parameter values.
@@ -34,20 +35,20 @@ $EditEntryStateCopyWith<EditEntryState> get copyWith => _$EditEntryStateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as EditEntryState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditEntryState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.original, _this.original) || other.original == _this.original)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.amountText, _this.amountText) || other.amountText == _this.amountText)&&(identical(other.repeat, _this.repeat) || other.repeat == _this.repeat)&&(identical(other.dirty, _this.dirty) || other.dirty == _this.dirty)&&(identical(other.names, _this.names) || other.names == _this.names)&&const DeepCollectionEquality().equals(other.categories, _this.categories));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EditEntryState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.today, _this.today) || other.today == _this.today)&&(identical(other.original, _this.original) || other.original == _this.original)&&(identical(other.draft, _this.draft) || other.draft == _this.draft)&&(identical(other.amountText, _this.amountText) || other.amountText == _this.amountText)&&(identical(other.repeat, _this.repeat) || other.repeat == _this.repeat)&&(identical(other.ruleId, _this.ruleId) || other.ruleId == _this.ruleId)&&(identical(other.dirty, _this.dirty) || other.dirty == _this.dirty)&&(identical(other.names, _this.names) || other.names == _this.names)&&const DeepCollectionEquality().equals(other.categories, _this.categories));
 }
 
 
 @override
 int get hashCode {
   final _this = this as EditEntryState;
-  return Object.hash(runtimeType,_this.status,_this.today,_this.original,_this.draft,_this.amountText,_this.repeat,_this.dirty,_this.names,const DeepCollectionEquality().hash(_this.categories));
+  return Object.hash(runtimeType,_this.status,_this.today,_this.original,_this.draft,_this.amountText,_this.repeat,_this.ruleId,_this.dirty,_this.names,const DeepCollectionEquality().hash(_this.categories));
 }
 
 @override
 String toString() {
   final _this = this as EditEntryState;
-  return 'EditEntryState(status: ${_this.status}, today: ${_this.today}, original: ${_this.original}, draft: ${_this.draft}, amountText: ${_this.amountText}, repeat: ${_this.repeat}, dirty: ${_this.dirty}, names: ${_this.names}, categories: ${_this.categories})';
+  return 'EditEntryState(status: ${_this.status}, today: ${_this.today}, original: ${_this.original}, draft: ${_this.draft}, amountText: ${_this.amountText}, repeat: ${_this.repeat}, ruleId: ${_this.ruleId}, dirty: ${_this.dirty}, names: ${_this.names}, categories: ${_this.categories})';
 }
 
 
@@ -58,7 +59,7 @@ abstract mixin class $EditEntryStateCopyWith<$Res>  {
   factory $EditEntryStateCopyWith(EditEntryState value, $Res Function(EditEntryState) _then) = _$EditEntryStateCopyWithImpl;
 @useResult
 $Res call({
- EditEntryStatus status, DateTime? today, Entry? original, Entry? draft, String amountText, bool repeat, bool dirty, PayerNames names, List<Category> categories
+ EditEntryStatus status, DateTime? today, Entry? original, Entry? draft, String amountText, bool repeat, String? ruleId, bool dirty, PayerNames names, List<Category> categories
 });
 
 
@@ -75,7 +76,7 @@ class _$EditEntryStateCopyWithImpl<$Res>
 
 /// Create a copy of EditEntryState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? today = freezed,Object? original = freezed,Object? draft = freezed,Object? amountText = null,Object? repeat = null,Object? dirty = null,Object? names = null,Object? categories = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? today = freezed,Object? original = freezed,Object? draft = freezed,Object? amountText = null,Object? repeat = null,Object? ruleId = freezed,Object? dirty = null,Object? names = null,Object? categories = null,}) {
   return _then(EditEntryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as EditEntryStatus,today: freezed == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
@@ -83,7 +84,8 @@ as DateTime?,original: freezed == original ? _self.original : original // ignore
 as Entry?,draft: freezed == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
 as Entry?,amountText: null == amountText ? _self.amountText : amountText // ignore: cast_nullable_to_non_nullable
 as String,repeat: null == repeat ? _self.repeat : repeat // ignore: cast_nullable_to_non_nullable
-as bool,dirty: null == dirty ? _self.dirty : dirty // ignore: cast_nullable_to_non_nullable
+as bool,ruleId: freezed == ruleId ? _self.ruleId : ruleId // ignore: cast_nullable_to_non_nullable
+as String?,dirty: null == dirty ? _self.dirty : dirty // ignore: cast_nullable_to_non_nullable
 as bool,names: null == names ? _self.names : names // ignore: cast_nullable_to_non_nullable
 as PayerNames,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
 as List<Category>,
@@ -195,10 +197,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( EditEntryStatus status,  DateTime? today,  Entry? original,  Entry? draft,  String amountText,  bool repeat,  bool dirty,  PayerNames names,  List<Category> categories)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( EditEntryStatus status,  DateTime? today,  Entry? original,  Entry? draft,  String amountText,  bool repeat,  String? ruleId,  bool dirty,  PayerNames names,  List<Category> categories)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EditEntryState() when $default != null:
-return $default(_that.status,_that.today,_that.original,_that.draft,_that.amountText,_that.repeat,_that.dirty,_that.names,_that.categories);case _:
+return $default(_that.status,_that.today,_that.original,_that.draft,_that.amountText,_that.repeat,_that.ruleId,_that.dirty,_that.names,_that.categories);case _:
   return orElse();
 
 }
@@ -216,10 +218,10 @@ return $default(_that.status,_that.today,_that.original,_that.draft,_that.amount
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( EditEntryStatus status,  DateTime? today,  Entry? original,  Entry? draft,  String amountText,  bool repeat,  bool dirty,  PayerNames names,  List<Category> categories)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( EditEntryStatus status,  DateTime? today,  Entry? original,  Entry? draft,  String amountText,  bool repeat,  String? ruleId,  bool dirty,  PayerNames names,  List<Category> categories)  $default,) {final _that = this;
 switch (_that) {
 case _EditEntryState():
-return $default(_that.status,_that.today,_that.original,_that.draft,_that.amountText,_that.repeat,_that.dirty,_that.names,_that.categories);case _:
+return $default(_that.status,_that.today,_that.original,_that.draft,_that.amountText,_that.repeat,_that.ruleId,_that.dirty,_that.names,_that.categories);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -236,10 +238,10 @@ return $default(_that.status,_that.today,_that.original,_that.draft,_that.amount
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( EditEntryStatus status,  DateTime? today,  Entry? original,  Entry? draft,  String amountText,  bool repeat,  bool dirty,  PayerNames names,  List<Category> categories)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( EditEntryStatus status,  DateTime? today,  Entry? original,  Entry? draft,  String amountText,  bool repeat,  String? ruleId,  bool dirty,  PayerNames names,  List<Category> categories)?  $default,) {final _that = this;
 switch (_that) {
 case _EditEntryState() when $default != null:
-return $default(_that.status,_that.today,_that.original,_that.draft,_that.amountText,_that.repeat,_that.dirty,_that.names,_that.categories);case _:
+return $default(_that.status,_that.today,_that.original,_that.draft,_that.amountText,_that.repeat,_that.ruleId,_that.dirty,_that.names,_that.categories);case _:
   return null;
 
 }
@@ -251,7 +253,7 @@ return $default(_that.status,_that.today,_that.original,_that.draft,_that.amount
 
 
 class _EditEntryState implements EditEntryState {
-  const _EditEntryState({this.status = EditEntryStatus.loading, this.today, this.original, this.draft, this.amountText = '', this.repeat = false, this.dirty = false, this.names = const PayerNames(nameA: '', nameB: ''),  List<Category> categories = const <Category>[]}): _categories = categories;
+  const _EditEntryState({this.status = EditEntryStatus.loading, this.today, this.original, this.draft, this.amountText = '', this.repeat = false, this.ruleId, this.dirty = false, this.names = const PayerNames(nameA: '', nameB: ''),  List<Category> categories = const <Category>[]}): _categories = categories;
   
 
 @override@JsonKey() final  EditEntryStatus status;
@@ -263,10 +265,12 @@ class _EditEntryState implements EditEntryState {
 @override final  Entry? draft;
 /// What is in the amount field.
 @override@JsonKey() final  String amountText;
-/// Repeat toggle. Not stored until recurring entries land (M2), so it
-/// never makes the form dirty.
+/// Repeat toggle: whether the entry has a rule once saved.
 @override@JsonKey() final  bool repeat;
-/// Whether [draft] differs from [original] once both are normalized.
+/// The live rule the entry is linked to, if any; set by load.
+@override final  String? ruleId;
+/// Whether [draft] differs from [original] once both are normalized, or
+/// the repeat toggle differs from the stored rule.
 @override@JsonKey() final  bool dirty;
 @override@JsonKey() final  PayerNames names;
  final  List<Category> _categories;
@@ -287,18 +291,18 @@ _$EditEntryStateCopyWith<_EditEntryState> get copyWith => __$EditEntryStateCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EditEntryState&&(identical(other.status, status) || other.status == status)&&(identical(other.today, today) || other.today == today)&&(identical(other.original, original) || other.original == original)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.amountText, amountText) || other.amountText == amountText)&&(identical(other.repeat, repeat) || other.repeat == repeat)&&(identical(other.dirty, dirty) || other.dirty == dirty)&&(identical(other.names, names) || other.names == names)&&const DeepCollectionEquality().equals(other.categories, _categories));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EditEntryState&&(identical(other.status, status) || other.status == status)&&(identical(other.today, today) || other.today == today)&&(identical(other.original, original) || other.original == original)&&(identical(other.draft, draft) || other.draft == draft)&&(identical(other.amountText, amountText) || other.amountText == amountText)&&(identical(other.repeat, repeat) || other.repeat == repeat)&&(identical(other.ruleId, ruleId) || other.ruleId == ruleId)&&(identical(other.dirty, dirty) || other.dirty == dirty)&&(identical(other.names, names) || other.names == names)&&const DeepCollectionEquality().equals(other.categories, _categories));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,today,original,draft,amountText,repeat,dirty,names,const DeepCollectionEquality().hash(_categories));
+    return Object.hash(runtimeType,status,today,original,draft,amountText,repeat,ruleId,dirty,names,const DeepCollectionEquality().hash(_categories));
 }
 
 @override
 String toString() {
-    return 'EditEntryState(status: $status, today: $today, original: $original, draft: $draft, amountText: $amountText, repeat: $repeat, dirty: $dirty, names: $names, categories: $categories)';
+    return 'EditEntryState(status: $status, today: $today, original: $original, draft: $draft, amountText: $amountText, repeat: $repeat, ruleId: $ruleId, dirty: $dirty, names: $names, categories: $categories)';
 }
 
 
@@ -309,7 +313,7 @@ abstract mixin class _$EditEntryStateCopyWith<$Res> implements $EditEntryStateCo
   factory _$EditEntryStateCopyWith(_EditEntryState value, $Res Function(_EditEntryState) _then) = __$EditEntryStateCopyWithImpl;
 @override @useResult
 $Res call({
- EditEntryStatus status, DateTime? today, Entry? original, Entry? draft, String amountText, bool repeat, bool dirty, PayerNames names, List<Category> categories
+ EditEntryStatus status, DateTime? today, Entry? original, Entry? draft, String amountText, bool repeat, String? ruleId, bool dirty, PayerNames names, List<Category> categories
 });
 
 
@@ -326,7 +330,7 @@ class __$EditEntryStateCopyWithImpl<$Res>
 
 /// Create a copy of EditEntryState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? today = freezed,Object? original = freezed,Object? draft = freezed,Object? amountText = null,Object? repeat = null,Object? dirty = null,Object? names = null,Object? categories = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? today = freezed,Object? original = freezed,Object? draft = freezed,Object? amountText = null,Object? repeat = null,Object? ruleId = freezed,Object? dirty = null,Object? names = null,Object? categories = null,}) {
   return _then(_EditEntryState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as EditEntryStatus,today: freezed == today ? _self.today : today // ignore: cast_nullable_to_non_nullable
@@ -334,7 +338,8 @@ as DateTime?,original: freezed == original ? _self.original : original // ignore
 as Entry?,draft: freezed == draft ? _self.draft : draft // ignore: cast_nullable_to_non_nullable
 as Entry?,amountText: null == amountText ? _self.amountText : amountText // ignore: cast_nullable_to_non_nullable
 as String,repeat: null == repeat ? _self.repeat : repeat // ignore: cast_nullable_to_non_nullable
-as bool,dirty: null == dirty ? _self.dirty : dirty // ignore: cast_nullable_to_non_nullable
+as bool,ruleId: freezed == ruleId ? _self.ruleId : ruleId // ignore: cast_nullable_to_non_nullable
+as String?,dirty: null == dirty ? _self.dirty : dirty // ignore: cast_nullable_to_non_nullable
 as bool,names: null == names ? _self.names : names // ignore: cast_nullable_to_non_nullable
 as PayerNames,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
 as List<Category>,

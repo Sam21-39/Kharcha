@@ -4,6 +4,7 @@ import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/core/toast/toast.dart';
 import 'package:kharcha/features/household/domain/profile.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
 import 'package:kharcha/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:kharcha/features/settings/presentation/cubit/settings_state.dart';
 
@@ -60,7 +61,12 @@ void main() {
   });
 
   test('a failing toggle write shows a toast and does not throw', () async {
-    final failing = SettingsCubit(_FailingProfiles(), categoriesRepo, toasts);
+    final failing = SettingsCubit(
+      _FailingProfiles(),
+      categoriesRepo,
+      getIt<RecurringRepository>(),
+      toasts,
+    );
     await failing.setFaceId(on: false);
     expect(toasts.state?.kind, ToastKind.failed);
     toasts.dismiss();

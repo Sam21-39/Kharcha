@@ -196,6 +196,7 @@ Only items that are material, hard to reverse, or touch security or data. Each h
 - **Q6 (cloud).** Confirm that cloud migrations are applied by hand at the M3 gate rather than by CI, and name the Supabase region. Default: by hand, `ap-south-1` (Mumbai).
 - **Q7 (copy).** The delete alert says "This can't be undone" and is followed by an Undo toast. Change the alert to "You can undo this right after." or remove the Undo? Default: keep Undo, fix the alert copy.
 - **Q8 (confirm cuts).** Section 4 drops background sync, the crash-reporting SDK, the account-deletion function, patrol and Android scaffolding from the spec. Say which, if any, should come back.
+- **Q10 (insights).** The design board shows the donut as 3 slices plus Other; PRD §7 M2 exit 5 and F7 say 4 plus Other, which the build follows. Confirm 4 plus Other, or change to 3.
 
 Inputs needed later, not blocking approval: Google Cloud OAuth client IDs (iOS for both bundle IDs, plus a web client for Supabase) and the Supabase cloud project URL and anon key, all at M3; a copy of the real Sheet for testing at M4.
 

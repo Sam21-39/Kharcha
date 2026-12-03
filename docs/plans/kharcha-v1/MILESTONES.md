@@ -96,6 +96,8 @@ Goal: December 2026 numbers match the Google Sheet.
 
 Exit checks: PRD §7 M2, items 1–5. Item 1 is a user check against the Sheet.
 
+M2 backlog: touch on donut slices and month bars is deferred (`pieTouchData` and `barTouchData` are off); the legend already writes every name and percentage.
+
 ---
 
 ## M3 — Cloud (3 weeks)

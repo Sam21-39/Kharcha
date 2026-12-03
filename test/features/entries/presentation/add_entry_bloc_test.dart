@@ -16,6 +16,8 @@ import 'package:kharcha/features/entries/presentation/bloc/add_entry_event.dart'
 import 'package:kharcha/features/entries/presentation/bloc/add_entry_state.dart';
 import 'package:kharcha/features/household/domain/profile.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
+import 'package:kharcha/features/recurring/domain/use_cases/generate_recurring.dart';
 
 import '../../../support/forwarding_entries.dart';
 import '../../../support/test_env.dart';
@@ -216,6 +218,8 @@ void main() {
           getIt<IdGenerator>(),
           getIt<Clock>(),
           toasts,
+          getIt<RecurringRepository>(),
+          getIt<GenerateRecurring>(),
         );
 
     test('a failed profile save does not fail (or repeat) the entry', () async {

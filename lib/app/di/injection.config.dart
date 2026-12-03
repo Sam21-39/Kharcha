@@ -20,6 +20,7 @@ import 'package:kharcha/core/database/key_store.dart' as _i586;
 import 'package:kharcha/core/database/synced_writer.dart' as _i357;
 import 'package:kharcha/core/ids/id_generator.dart' as _i266;
 import 'package:kharcha/core/share/file_sharer.dart' as _i195;
+import 'package:kharcha/core/time/day_ticker.dart' as _i660;
 import 'package:kharcha/core/toast/toast_cubit.dart' as _i115;
 import 'package:kharcha/features/activity/presentation/bloc/activity_bloc.dart'
     as _i732;
@@ -43,8 +44,16 @@ import 'package:kharcha/features/household/presentation/cubit/household_cubit.da
     as _i461;
 import 'package:kharcha/features/import_export/presentation/cubit/export_cubit.dart'
     as _i405;
+import 'package:kharcha/features/insights/presentation/cubit/insights_cubit.dart'
+    as _i285;
 import 'package:kharcha/features/onboarding/presentation/cubit/onboarding_cubit.dart'
     as _i206;
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart'
+    as _i488;
+import 'package:kharcha/features/recurring/domain/use_cases/generate_recurring.dart'
+    as _i943;
+import 'package:kharcha/features/recurring/presentation/cubit/recurring_cubit.dart'
+    as _i1013;
 import 'package:kharcha/features/settings/presentation/cubit/settings_cubit.dart'
     as _i447;
 import 'package:kharcha/features/settle_up/presentation/cubit/settle_up_cubit.dart'
@@ -63,6 +72,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i586.KeyStore>(() => registerModule.keyStore);
     gh.lazySingleton<_i195.FileSharer>(() => registerModule.fileSharer);
     gh.lazySingleton<_i266.IdGenerator>(() => registerModule.ids);
+    gh.lazySingleton<_i660.DayTicker>(() => _i660.DayTicker());
     gh.lazySingleton<_i115.ToastCubit>(() => _i115.ToastCubit());
     gh.lazySingleton<_i74.ProfileRepository>(
       () => registerModule.profileRepository(
@@ -91,6 +101,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i357.SyncedWriter>(),
       ),
     );
+    gh.lazySingleton<_i488.RecurringRepository>(
+      () => registerModule.recurringRepository(
+        gh<_i247.AppDatabase>(),
+        gh<_i357.SyncedWriter>(),
+      ),
+    );
     gh.factory<_i829.HomeCubit>(
       () => _i829.HomeCubit(
         gh<_i878.EntriesRepository>(),
@@ -115,6 +131,48 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.Clock>(),
       ),
     );
+    gh.factory<_i285.InsightsCubit>(
+      () => _i285.InsightsCubit(
+        gh<_i878.EntriesRepository>(),
+        gh<_i568.CategoriesRepository>(),
+        gh<_i74.ProfileRepository>(),
+        gh<_i454.Clock>(),
+        gh<_i660.DayTicker>(),
+      ),
+    );
+    gh.factory<_i1013.RecurringCubit>(
+      () => _i1013.RecurringCubit(
+        gh<_i488.RecurringRepository>(),
+        gh<_i568.CategoriesRepository>(),
+        gh<_i74.ProfileRepository>(),
+        gh<_i878.EntriesRepository>(),
+        gh<_i266.IdGenerator>(),
+        gh<_i115.ToastCubit>(),
+        gh<_i454.Clock>(),
+        gh<_i660.DayTicker>(),
+      ),
+    );
+    gh.factory<_i943.GenerateRecurring>(
+      () => _i943.GenerateRecurring(
+        gh<_i488.RecurringRepository>(),
+        gh<_i878.EntriesRepository>(),
+        gh<_i266.IdGenerator>(),
+        gh<_i454.Clock>(),
+      ),
+    );
+    gh.factoryParam<_i953.EditEntryCubit, String, dynamic>(
+      (_id, _) => _i953.EditEntryCubit(
+        _id,
+        gh<_i878.EntriesRepository>(),
+        gh<_i568.CategoriesRepository>(),
+        gh<_i74.ProfileRepository>(),
+        gh<_i115.ToastCubit>(),
+        gh<_i454.Clock>(),
+        gh<_i488.RecurringRepository>(),
+        gh<_i266.IdGenerator>(),
+        gh<_i943.GenerateRecurring>(),
+      ),
+    );
     gh.factory<_i732.ActivityBloc>(
       () => _i732.ActivityBloc(
         gh<_i878.EntriesRepository>(),
@@ -122,6 +180,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i74.ProfileRepository>(),
         gh<_i266.IdGenerator>(),
         gh<_i454.Clock>(),
+        gh<_i115.ToastCubit>(),
+      ),
+    );
+    gh.factory<_i447.SettingsCubit>(
+      () => _i447.SettingsCubit(
+        gh<_i74.ProfileRepository>(),
+        gh<_i568.CategoriesRepository>(),
+        gh<_i488.RecurringRepository>(),
         gh<_i115.ToastCubit>(),
       ),
     );
@@ -140,23 +206,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i266.IdGenerator>(),
       ),
     );
-    gh.factory<_i678.AddEntryBloc>(
-      () => _i678.AddEntryBloc(
-        gh<_i878.EntriesRepository>(),
-        gh<_i568.CategoriesRepository>(),
-        gh<_i74.ProfileRepository>(),
-        gh<_i266.IdGenerator>(),
-        gh<_i454.Clock>(),
-        gh<_i115.ToastCubit>(),
-      ),
-    );
-    gh.factory<_i447.SettingsCubit>(
-      () => _i447.SettingsCubit(
-        gh<_i74.ProfileRepository>(),
-        gh<_i568.CategoriesRepository>(),
-        gh<_i115.ToastCubit>(),
-      ),
-    );
     gh.factory<_i496.SettleUpCubit>(
       () => _i496.SettleUpCubit(
         gh<_i878.EntriesRepository>(),
@@ -167,14 +216,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i454.Clock>(),
       ),
     );
-    gh.factoryParam<_i953.EditEntryCubit, String, dynamic>(
-      (_id, _) => _i953.EditEntryCubit(
-        _id,
+    gh.factory<_i678.AddEntryBloc>(
+      () => _i678.AddEntryBloc(
         gh<_i878.EntriesRepository>(),
         gh<_i568.CategoriesRepository>(),
         gh<_i74.ProfileRepository>(),
-        gh<_i115.ToastCubit>(),
+        gh<_i266.IdGenerator>(),
         gh<_i454.Clock>(),
+        gh<_i115.ToastCubit>(),
+        gh<_i488.RecurringRepository>(),
+        gh<_i943.GenerateRecurring>(),
       ),
     );
     return this;

@@ -12,6 +12,7 @@ import 'package:kharcha/features/entries/data/entries_repository_impl.dart';
 import 'package:kharcha/features/entries/domain/entry.dart';
 import 'package:kharcha/features/entries/domain/kind.dart';
 import 'package:kharcha/features/entries/domain/payer.dart';
+import 'package:kharcha/features/recurring/domain/recurring_rule.dart';
 
 Entry entry(
   String id, {
@@ -229,5 +230,44 @@ void main() {
     final detail = plan.map((r) => r.read<String>('detail')).join(' ');
     expect(detail, contains('entries_occurred_on'));
     expect(detail, isNot(contains('SCAN entries')));
+  });
+
+  group('createWithRule', () {
+    RecurringRule rule() => RecurringRule(
+      id: 'r',
+      householdId: 'h',
+      template: RecurringTemplate(
+        kind: Kind.expense,
+        amount: Paise.fromRupees(100),
+        payer: Payer.a,
+      ),
+      dayOfMonth: 3,
+      startsOn: DateTime.utc(2027),
+    );
+
+    test('writes both', () async {
+      await repo.createWithRule(
+        entry('a').copyWith(recurringRuleId: 'r'),
+        rule(),
+      );
+      expect(await db.select(db.recurringRules).get(), hasLength(1));
+      expect(await repo.watchAll().first, hasLength(1));
+    });
+
+    test('a failing entry rolls the rule back, outbox too', () async {
+      // A note over 200 characters breaks the table check, after the rule.
+      final bad = entry('a', note: 'x' * 201).copyWith(recurringRuleId: 'r');
+      await expectLater(repo.createWithRule(bad, rule()), throwsA(anything));
+      expect(await db.select(db.recurringRules).get(), isEmpty);
+      expect(await db.select(db.entries).get(), isEmpty);
+      expect(await db.select(db.outbox).get(), isEmpty);
+    });
+  });
+
+  test('exists sees deleted rows, not missing ones', () async {
+    await repo.create(entry('a'));
+    await repo.softDelete('a');
+    expect(await repo.exists('a'), isTrue);
+    expect(await repo.exists('b'), isFalse);
   });
 }

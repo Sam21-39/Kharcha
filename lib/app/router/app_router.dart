@@ -4,7 +4,6 @@ import 'package:cupertino_ui/cupertino_ui.dart' show BuildContext, Widget;
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kharcha/app/app_state.dart';
-import 'package:kharcha/app/router/placeholder_page.dart';
 import 'package:kharcha/app/router/routes.dart';
 import 'package:kharcha/core/design/widgets/k_action_sheet.dart';
 import 'package:kharcha/core/design/widgets/k_sheet_page.dart';
@@ -18,9 +17,12 @@ import 'package:kharcha/features/entries/presentation/pages/edit_entry_page.dart
 import 'package:kharcha/features/entries/presentation/widgets/add_entry_sheet.dart';
 import 'package:kharcha/features/home/presentation/pages/home_page.dart';
 import 'package:kharcha/features/household/presentation/pages/household_page.dart';
+import 'package:kharcha/features/insights/presentation/pages/insights_page.dart';
 import 'package:kharcha/features/onboarding/presentation/pages/budgets_setup_page.dart';
 import 'package:kharcha/features/onboarding/presentation/pages/permissions_page.dart';
 import 'package:kharcha/features/onboarding/presentation/pages/welcome_page.dart';
+import 'package:kharcha/features/recurring/presentation/pages/recurring_page.dart';
+import 'package:kharcha/features/recurring/presentation/widgets/recurring_edit_sheet.dart';
 import 'package:kharcha/features/settings/presentation/pages/settings_page.dart';
 import 'package:kharcha/features/settle_up/presentation/pages/settle_up_page.dart';
 
@@ -103,14 +105,7 @@ GoRouter buildRouter(
           ],
         ),
         StatefulShellBranch(routes: [_tab(Routes.activity, ActivityPage.new)]),
-        StatefulShellBranch(
-          routes: [
-            _tab(
-              Routes.insights,
-              () => const PlaceholderPage(title: 'Insights'),
-            ),
-          ],
-        ),
+        StatefulShellBranch(routes: [_tab(Routes.insights, InsightsPage.new)]),
         StatefulShellBranch(
           routes: [
             _tab(Routes.settings, SettingsPage.new, [
@@ -123,6 +118,10 @@ GoRouter buildRouter(
                 path: 'budgets',
                 builder: (context, state) =>
                     const BudgetsPage(backLabel: 'Settings'),
+              ),
+              GoRoute(
+                path: 'recurring',
+                builder: (context, state) => const RecurringPage(),
               ),
               GoRoute(
                 path: 'categories',
@@ -140,6 +139,7 @@ GoRouter buildRouter(
           kind: state.uri.queryParameters['mode'] == 'income'
               ? Kind.income
               : Kind.expense,
+          repeat: state.uri.queryParameters['repeat'] == '1',
         ),
       ),
     ),
@@ -149,6 +149,14 @@ GoRouter buildRouter(
         // Swipe-down would skip the discard prompt and lose edits.
         enableDrag: false,
         child: BudgetEditSheet(),
+      ),
+    ),
+    GoRoute(
+      path: Routes.recurringEditPattern,
+      pageBuilder: (context, state) => KSheetPage<void>(
+        // Leaving is Cancel or Save, like the entry editor.
+        enableDrag: false,
+        child: RecurringEditSheet(id: state.pathParameters['id']!),
       ),
     ),
     GoRoute(

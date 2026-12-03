@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kharcha/app/di/injection.dart';
+import 'package:kharcha/core/ids/id_generator.dart';
 import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/core/result/failure.dart';
 import 'package:kharcha/core/result/result.dart';
@@ -10,6 +11,8 @@ import 'package:kharcha/features/entries/domain/payer.dart';
 import 'package:kharcha/features/entries/presentation/cubit/edit_entry_cubit.dart';
 import 'package:kharcha/features/entries/presentation/cubit/edit_entry_state.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
+import 'package:kharcha/features/recurring/domain/use_cases/generate_recurring.dart';
 
 import '../../../support/forwarding_entries.dart';
 import '../../../support/test_env.dart';
@@ -150,6 +153,9 @@ void main() {
       getIt<ProfileRepository>(),
       toasts,
       getIt<Clock>(),
+      getIt<RecurringRepository>(),
+      getIt<IdGenerator>(),
+      getIt<GenerateRecurring>(),
     );
 
     setUp(() => fwd = ForwardingEntries(entriesRepo));

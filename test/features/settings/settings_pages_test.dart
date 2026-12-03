@@ -9,7 +9,12 @@ import 'package:kharcha/app/di/injection.dart';
 import 'package:kharcha/app/router/app_router.dart';
 import 'package:kharcha/app/router/routes.dart';
 import 'package:kharcha/core/design/widgets/k_chip.dart';
+import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/core/share/file_sharer.dart';
+import 'package:kharcha/features/entries/domain/kind.dart';
+import 'package:kharcha/features/entries/domain/payer.dart';
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
+import 'package:kharcha/features/recurring/domain/recurring_rule.dart';
 
 import '../../support/test_env.dart';
 
@@ -64,7 +69,7 @@ void main() {
     expect(find.text('Household with Sweta'), findsOneWidget);
     expect(find.text('₹79,000'), findsOneWidget);
     expect(find.text('13'), findsOneWidget);
-    for (final label in ['Recurring', 'Google Sheet sync', 'Import CSV']) {
+    for (final label in ['Google Sheet sync', 'Import CSV']) {
       final flags = t
           .getSemantics(find.bySemanticsLabel(RegExp('^$label')).first)
           .getSemanticsData()
@@ -72,9 +77,44 @@ void main() {
       expect(flags.isEnabled, Tristate.isFalse, reason: label);
     }
     // Tapping a dimmed row does nothing.
-    await t.tap(find.text('Recurring'));
+    await t.tap(find.text('Import CSV'));
     await settle(t);
     expect(path(await _routerOf(t)), Routes.settings);
+  });
+
+  testWidgets('Recurring row shows the live count and opens the page', (
+    t,
+  ) async {
+    final rules = getIt<RecurringRepository>();
+    await t.runAsync(() async {
+      final cat = await seeded('Rent');
+      for (final (id, deleted) in [('a', false), ('b', false), ('c', true)]) {
+        await rules.upsert(
+          RecurringRule(
+            id: id,
+            householdId: 'h',
+            template: RecurringTemplate(
+              kind: Kind.expense,
+              amount: Paise.fromRupees(100),
+              payer: Payer.a,
+              categoryId: cat.id,
+            ),
+            dayOfMonth: 1,
+            startsOn: DateTime.utc(2027),
+          ),
+        );
+        if (deleted) await rules.softDelete(id);
+      }
+    });
+    final router = await pumpApp(t, Routes.settings);
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Recurring, 2$')),
+      findsOneWidget,
+      reason: 'deleted rules are not counted',
+    );
+    await t.tap(find.text('Recurring'));
+    await settle(t);
+    expect(path(router), Routes.settingsRecurring);
   });
 
   testWidgets('Settings toggles are stored', (t) async {

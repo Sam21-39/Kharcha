@@ -10,29 +10,35 @@ import 'package:kharcha/features/categories/domain/category.dart';
 import 'package:kharcha/features/categories/domain/category_group.dart';
 import 'package:kharcha/features/household/domain/profile.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
+import 'package:kharcha/features/recurring/domain/recurring_rule.dart';
 import 'package:kharcha/features/settings/presentation/cubit/settings_state.dart';
 
-/// Settings: the profile, two counts, and the two stored toggles. Call
+/// Settings: the profile, three counts, and the two stored toggles. Call
 /// [start] once.
 @injectable
 class SettingsCubit extends Cubit<SettingsState> {
   /// Creates the cubit.
-  new(this._profiles, this._categories, this._toasts)
+  new(this._profiles, this._categories, this._recurring, this._toasts)
     : super(const SettingsState.loading());
 
   final ProfileRepository _profiles;
   final CategoriesRepository _categories;
+  final RecurringRepository _recurring;
   final ToastCubit _toasts;
 
   Profile? _profile;
   List<Category>? _cats;
+  List<RecurringRule>? _rules;
   StreamSubscription<Profile>? _profileSub;
   StreamSubscription<List<Category>>? _catsSub;
+  StreamSubscription<List<RecurringRule>>? _rulesSub;
 
   /// Starts watching. A second call restarts cleanly.
   void start() {
     unawaited(_profileSub?.cancel());
     unawaited(_catsSub?.cancel());
+    unawaited(_rulesSub?.cancel());
     _profileSub = _profiles.watch().listen((p) {
       _profile = p;
       _publish();
@@ -41,12 +47,17 @@ class SettingsCubit extends Cubit<SettingsState> {
       _cats = c.where((c) => !c.archived).toList();
       _publish();
     });
+    _rulesSub = _recurring.watchAll().listen((r) {
+      _rules = r;
+      _publish();
+    });
   }
 
   void _publish() {
     final p = _profile;
     final cats = _cats;
-    if (p == null || cats == null) return;
+    final rules = _rules;
+    if (p == null || cats == null || rules == null) return;
     emit(
       SettingsState.ready(
         profile: p,
@@ -55,6 +66,7 @@ class SettingsCubit extends Cubit<SettingsState> {
             .map((c) => c.monthlyBudget)
             .sum,
         categoryCount: cats.length,
+        recurringCount: rules.length,
       ),
     );
   }
@@ -84,6 +96,7 @@ class SettingsCubit extends Cubit<SettingsState> {
   Future<void> close() async {
     await _profileSub?.cancel();
     await _catsSub?.cancel();
+    await _rulesSub?.cancel();
     await super.close();
   }
 }

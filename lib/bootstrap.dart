@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:kharcha/app/app.dart';
 import 'package:kharcha/app/app_state.dart';
 import 'package:kharcha/app/di/injection.dart';
+import 'package:kharcha/app/recurring_trigger.dart';
 import 'package:kharcha/app/router/app_router.dart';
 import 'package:kharcha/core/database/app_database.dart';
 import 'package:kharcha/core/database/key_store.dart';
@@ -12,8 +14,10 @@ import 'package:kharcha/core/database/synced_writer.dart';
 import 'package:kharcha/core/design/tokens.g.dart';
 import 'package:kharcha/core/design/widgets/k_alert.dart';
 import 'package:kharcha/core/ids/id_generator.dart';
+import 'package:kharcha/core/time/day_ticker.dart';
 import 'package:kharcha/core/toast/toast_cubit.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
+import 'package:kharcha/features/recurring/domain/use_cases/generate_recurring.dart';
 
 /// Shared entry for both flavors.
 ///
@@ -35,6 +39,16 @@ Future<void> bootstrap(Env env) async {
     runApp(const BootErrorScreen());
     rethrow;
   }
+
+  // After the seed, before the first frame, so Home opens with this month's
+  // recurring entries in place; then again on resume and at midnight.
+  final recurring = RecurringTrigger(
+    getIt<GenerateRecurring>().call,
+    getIt<Clock>(),
+    getIt<DayTicker>(),
+  );
+  await recurring.runNow();
+  recurring.start();
 
   final router = buildRouter(getIt<AppState>());
   runApp(App(router: router, toasts: getIt<ToastCubit>()));

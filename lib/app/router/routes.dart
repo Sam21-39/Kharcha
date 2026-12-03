@@ -42,6 +42,9 @@ abstract final class Routes {
   /// Budgets, pushed from Settings.
   static const settingsBudgets = '/settings/budgets';
 
+  /// Recurring rules, from Settings.
+  static const settingsRecurring = '/settings/recurring';
+
   /// Category management, from Settings.
   static const categories = '/settings/categories';
 
@@ -50,6 +53,15 @@ abstract final class Routes {
 
   /// Add sheet for income.
   static const addIncome = '/add?mode=income';
+
+  /// Add sheet with Repeat every month already on.
+  static const addRecurring = '/add?repeat=1';
+
+  /// Recurring rule editor sheet, route pattern.
+  static const recurringEditPattern = '/recurring/:id';
+
+  /// Recurring rule editor sheet for rule [id].
+  static String recurringEdit(String id) => '/recurring/$id';
 
   /// Entry editor sheet, route pattern.
   static const entryPattern = '/entry/:id';

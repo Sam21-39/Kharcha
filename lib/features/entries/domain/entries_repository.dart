@@ -2,11 +2,24 @@ import 'package:kharcha/core/result/failure.dart';
 import 'package:kharcha/core/result/result.dart';
 import 'package:kharcha/core/time/month_key.dart';
 import 'package:kharcha/features/entries/domain/entry.dart';
+import 'package:kharcha/features/recurring/domain/recurring_rule.dart';
 
 /// Reads and writes entries. Deleted entries never appear in streams.
 abstract class EntriesRepository {
   /// Adds [entry].
   Future<void> create(Entry entry);
+
+  /// Adds each of [entries] whose id is not in the table yet, deleted rows
+  /// included, so a deleted or edited entry is never recreated. All or none
+  /// is written, outbox rows too. Returns how many were added.
+  Future<int> createAbsent(List<Entry> entries);
+
+  /// Adds [entry] and saves [rule] in one transaction: both or neither, so a
+  /// crash cannot leave a rule that keeps adding entries for a lost save.
+  Future<void> createWithRule(Entry entry, RecurringRule rule);
+
+  /// Whether a row with [id] exists, deleted or not.
+  Future<bool> exists(String id);
 
   /// Overwrites the live entry with the same id. A missing or deleted id
   /// gives [NotFoundFailure]; [restore] is the only way back from deleted.

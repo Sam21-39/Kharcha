@@ -51,11 +51,14 @@ abstract class EditEntryState with _$EditEntryState {
     /// What is in the amount field.
     @Default('') String amountText,
 
-    /// Repeat toggle. Not stored until recurring entries land (M2), so it
-    /// never makes the form dirty.
+    /// Repeat toggle: whether the entry has a rule once saved.
     @Default(false) bool repeat,
 
-    /// Whether [draft] differs from [original] once both are normalized.
+    /// The live rule the entry is linked to, if any; set by load.
+    String? ruleId,
+
+    /// Whether [draft] differs from [original] once both are normalized, or
+    /// the repeat toggle differs from the stored rule.
     @Default(false) bool dirty,
     @Default(PayerNames(nameA: '', nameB: '')) PayerNames names,
     @Default(<Category>[]) List<Category> categories,

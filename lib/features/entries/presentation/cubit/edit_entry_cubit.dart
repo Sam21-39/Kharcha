@@ -1,12 +1,14 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:kharcha/core/ids/id_generator.dart';
 import 'package:kharcha/core/money/amount_parser.dart';
 import 'package:kharcha/core/money/inr_format.dart';
 import 'package:kharcha/core/money/paise.dart';
 import 'package:kharcha/core/result/failure.dart';
 import 'package:kharcha/core/result/result.dart';
 import 'package:kharcha/core/time/date_labels.dart';
+import 'package:kharcha/core/time/month_key.dart';
 import 'package:kharcha/core/toast/toast.dart';
 import 'package:kharcha/core/toast/toast_cubit.dart';
 import 'package:kharcha/features/categories/domain/categories_repository.dart';
@@ -19,6 +21,9 @@ import 'package:kharcha/features/entries/domain/split.dart';
 import 'package:kharcha/features/entries/presentation/cubit/edit_entry_state.dart';
 import 'package:kharcha/features/household/domain/payer_names.dart';
 import 'package:kharcha/features/household/domain/profile_repository.dart';
+import 'package:kharcha/features/recurring/domain/recurring_repository.dart';
+import 'package:kharcha/features/recurring/domain/use_cases/generate_recurring.dart';
+import 'package:kharcha/features/recurring/domain/use_cases/occurrences.dart';
 
 /// Edits one entry: keeps a draft, knows when it differs from the stored
 /// entry, saves it, or deletes it with an Undo toast.
@@ -32,6 +37,9 @@ class EditEntryCubit extends Cubit<EditEntryState> {
     this._profiles,
     this._toasts,
     this._clock,
+    this._recurring,
+    this._ids,
+    this._generate,
   ) : super(const EditEntryState());
 
   final String _id;
@@ -40,6 +48,9 @@ class EditEntryCubit extends Cubit<EditEntryState> {
   final ProfileRepository _profiles;
   final ToastCubit _toasts;
   final Clock _clock;
+  final RecurringRepository _recurring;
+  final IdGenerator _ids;
+  final GenerateRecurring _generate;
 
   /// Reads the entry, categories and names. A read error shows a toast and
   /// ends in [EditEntryStatus.notFound], which closes the page.
@@ -53,10 +64,19 @@ class EditEntryCubit extends Cubit<EditEntryState> {
       }
       final cats = await _categories.watchAll(includeDeleted: true).first;
       final profile = await _profiles.ensureProfile();
+      // A link to a deleted rule counts as no rule: the toggle shows off.
+      final ruleId = entry.recurringRuleId == null
+          ? null
+          : (await _recurring.watchAll().first)
+                .where((r) => r.id == entry.recurringRuleId)
+                .firstOrNull
+                ?.id;
       if (isClosed) return;
       emit(
         state.copyWith(
           status: EditEntryStatus.ready,
+          ruleId: ruleId,
+          repeat: ruleId != null,
           today: dateOnly(_clock.now()),
           original: entry,
           draft: entry,
@@ -118,24 +138,33 @@ class EditEntryCubit extends Cubit<EditEntryState> {
   /// Changes the note.
   void setNote(String note) => _edit((d) => d.copyWith(note: note));
 
-  /// Flips the repeat toggle.
-  void setRepeat({required bool repeat}) =>
-      emit(state.copyWith(repeat: repeat));
+  /// Flips the repeat toggle. Nothing is written until Save: on makes a rule
+  /// that adds this entry's copy every month from next month (or brings back
+  /// the rule the entry still links to); off deletes the entry's rule, so no
+  /// more are added (the ones already added stay, and the link stays too).
+  void setRepeat({required bool repeat}) {
+    final d = state.draft;
+    if (d != null) _update(draft: d, repeat: repeat);
+  }
 
   void _edit(Entry Function(Entry) change) {
     final d = state.draft;
     if (d != null) _update(draft: change(d));
   }
 
-  void _update({required Entry draft, String? amountText}) {
+  void _update({required Entry draft, String? amountText, bool? repeat}) {
     final original = state.original;
     final text = amountText ?? state.amountText;
+    final on = repeat ?? state.repeat;
     // An unreadable amount counts as a change: the field no longer holds it.
     final dirty =
         original != null &&
         (normalizeEntry(draft) != normalizeEntry(original) ||
-            parseAmount(text) is Err);
-    emit(state.copyWith(draft: draft, amountText: text, dirty: dirty));
+            parseAmount(text) is Err ||
+            on != (state.ruleId != null));
+    emit(
+      state.copyWith(draft: draft, amountText: text, repeat: on, dirty: dirty),
+    );
   }
 
   /// Writes the draft. An entry deleted meanwhile (say, by an Undo timeout
@@ -146,8 +175,38 @@ class EditEntryCubit extends Cubit<EditEntryState> {
     emit(state.copyWith(status: EditEntryStatus.saving));
     var failure = true;
     var gone = false;
+    final ruleId = state.ruleId;
+    // The rule this save turns on, new or brought back; turned off again if
+    // the entry does not save.
+    String? turnedOn;
     try {
-      final result = await _entries.update(normalizeEntry(draft));
+      var entry = normalizeEntry(draft);
+      if (state.repeat && ruleId == null) {
+        // An entry that was repeating once links to its old rule: bring that
+        // one back, so its months keep their ids and nothing is added twice.
+        final old = state.original?.recurringRuleId;
+        if (old != null) {
+          await _recurring.restore(old);
+          // Nothing to bring back if that rule never existed here.
+          final back = (await _recurring.watchAll().first).any(
+            (r) => r.id == old,
+          );
+          if (back) turnedOn = old;
+        }
+        if (turnedOn == null) {
+          // A new rule starts after this entry's month and the current one:
+          // earlier months are not back-filled.
+          final from = MonthKey.fromDate(entry.occurredOn);
+          final now = MonthKey.fromDate(_clock.now());
+          final created = ruleFromEntry(entry, _ids.newId()).copyWith(
+            startsOn: (from.compareTo(now) > 0 ? from : now).next.firstDay,
+          );
+          entry = entry.copyWith(recurringRuleId: created.id);
+          turnedOn = created.id;
+          await _recurring.upsert(created);
+        }
+      }
+      final result = await _entries.update(entry);
       switch (result) {
         case Ok():
           failure = false;
@@ -158,6 +217,23 @@ class EditEntryCubit extends Cubit<EditEntryState> {
       }
     } on Object {
       // Treated like an Err: toast below, form stays editable.
+    }
+    if (failure && turnedOn != null) {
+      try {
+        await _recurring.softDelete(turnedOn);
+      } on Object {
+        // Still failing; the rule surfaces on the Recurring page.
+      }
+    } else if (!failure) {
+      // The entry is saved; a failure here must not look like a failed save.
+      try {
+        if (!state.repeat && ruleId != null) {
+          await _recurring.softDelete(ruleId);
+        }
+        if (turnedOn != null) await _generate();
+      } on Object {
+        // Retried on the next launch, resume or midnight.
+      }
     }
     if (isClosed) return;
     if (!failure) {

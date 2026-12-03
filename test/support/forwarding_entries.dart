@@ -2,6 +2,7 @@ import 'package:kharcha/core/result/result.dart';
 import 'package:kharcha/core/time/month_key.dart';
 import 'package:kharcha/features/entries/domain/entries_repository.dart';
 import 'package:kharcha/features/entries/domain/entry.dart';
+import 'package:kharcha/features/recurring/domain/recurring_rule.dart';
 
 /// Forwards to [inner]; set a hook to make one call fail or count calls.
 class ForwardingEntries implements EntriesRepository {
@@ -25,6 +26,16 @@ class ForwardingEntries implements EntriesRepository {
 
   @override
   Future<void> create(Entry entry) => inner.create(entry);
+
+  @override
+  Future<void> createWithRule(Entry entry, RecurringRule rule) =>
+      inner.createWithRule(entry, rule);
+
+  @override
+  Future<bool> exists(String id) => inner.exists(id);
+
+  @override
+  Future<int> createAbsent(List<Entry> entries) => inner.createAbsent(entries);
 
   @override
   Future<Result<void>> update(Entry entry) =>

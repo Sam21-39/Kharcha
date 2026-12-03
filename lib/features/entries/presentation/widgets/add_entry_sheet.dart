@@ -41,16 +41,21 @@ const Map<String, KIcons> _sourceIcons = {
 
 /// The keypad sheet at `/add`: type an amount, tap a category, Save.
 class AddEntrySheet extends StatelessWidget {
-  /// Creates the sheet in [kind] mode (expense or income).
-  const new({required this.kind, super.key});
+  /// Creates the sheet in [kind] mode (expense or income), with Repeat every
+  /// month on when [repeat].
+  const new({required this.kind, this.repeat = false, super.key});
 
   /// Which mode the sheet opens in.
   final Kind kind;
 
+  /// Whether Repeat every month starts on.
+  final bool repeat;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<AddEntryBloc>()..add(AddEntryStarted(kind)),
+      create: (_) =>
+          getIt<AddEntryBloc>()..add(AddEntryStarted(kind, repeat: repeat)),
       child: const _AddEntryView(),
     );
   }
