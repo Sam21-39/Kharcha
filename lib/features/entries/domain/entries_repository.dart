@@ -21,6 +21,9 @@ abstract class EntriesRepository {
   /// Entries in [month], newest first.
   Stream<List<Entry>> watchMonth(MonthKey month);
 
+  /// Every live entry, newest first.
+  Stream<List<Entry>> watchAll();
+
   /// Entries on the calendar [day], newest first.
   Stream<List<Entry>> watchDay(DateTime day);
 

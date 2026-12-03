@@ -17,4 +17,13 @@ abstract final class Routes {
 
   /// Add sheet.
   static const add = '/add';
+
+  /// Add sheet for income.
+  static const addIncome = '/add?mode=income';
+
+  /// Entry editor sheet, route pattern.
+  static const entryPattern = '/entry/:id';
+
+  /// Entry editor sheet for entry [id].
+  static String entry(String id) => '/entry/$id';
 }

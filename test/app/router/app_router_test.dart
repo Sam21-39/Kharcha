@@ -6,9 +6,16 @@ import 'package:kharcha/app/app_state.dart';
 import 'package:kharcha/app/router/app_router.dart';
 import 'package:kharcha/app/router/routes.dart';
 import 'package:kharcha/core/design/k_glass.dart';
+import 'package:kharcha/core/design/tokens.g.dart';
+import 'package:kharcha/core/toast/toast_cubit.dart';
 
-Finder _tab(String label) =>
-    find.descendant(of: find.byType(KGlass).first, matching: find.text(label));
+import '../../support/test_env.dart';
+
+// The tab bar is the only glass capsule with the large radius.
+Finder _tab(String label) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is KGlass && w.radius == KRadius.xl),
+  matching: find.text(label),
+);
 
 double _scroll(WidgetTester tester) =>
     tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
@@ -16,8 +23,14 @@ double _scroll(WidgetTester tester) =>
 void main() {
   late AppState appState;
 
-  setUp(() => appState = AppState());
-  tearDown(() => appState.dispose());
+  setUp(() async {
+    appState = AppState();
+    await setUpEnv();
+  });
+  tearDown(() async {
+    appState.dispose();
+    await tearDownEnv();
+  });
 
   Future<GoRouter> pumpApp(
     WidgetTester tester, {
@@ -25,7 +38,8 @@ void main() {
   }) async {
     final router = buildRouter(appState, homeSubRoutes: homeSubRoutes);
     addTearDown(router.dispose);
-    await tester.pumpWidget(App(router: router));
+    unmountAfter(tester);
+    await tester.pumpWidget(App(router: router, toasts: ToastCubit()));
     await tester.pumpAndSettle();
     return router;
   }
@@ -38,31 +52,33 @@ void main() {
     for (final label in ['Home', 'Activity', 'Insights', 'Settings']) {
       expect(_tab(label), findsOneWidget);
     }
-    expect(find.text('Home row 1'), findsOneWidget);
+    expect(find.text('Left to spend in December'), findsOneWidget);
   });
 
   testWidgets('each tab keeps its own scroll position', (tester) async {
     await pumpApp(tester);
+    await tester.tap(_tab('Insights'));
+    await tester.pumpAndSettle();
     await tester.drag(find.byType(Scrollable), const Offset(0, -300));
     await tester.pumpAndSettle();
-    final homeOffset = _scroll(tester);
-    expect(homeOffset, greaterThan(0));
+    final offset = _scroll(tester);
+    expect(offset, greaterThan(0));
 
-    await tester.tap(_tab('Activity'));
+    await tester.tap(_tab('Settings'));
     await tester.pumpAndSettle();
-    expect(find.text('Activity row 1'), findsOneWidget);
+    expect(find.text('Settings row 1'), findsOneWidget);
     expect(_scroll(tester), 0);
 
-    await tester.tap(_tab('Home'));
+    await tester.tap(_tab('Insights'));
     await tester.pumpAndSettle();
-    expect(_scroll(tester), homeOffset);
+    expect(_scroll(tester), offset);
   });
 
   testWidgets('add button opens a sheet above the tab bar', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.bySemanticsLabel('Add expense'));
     await tester.pumpAndSettle();
-    expect(find.text('Show alert'), findsOneWidget);
+    expect(find.text('Enter an amount'), findsOneWidget);
   });
 
   testWidgets('bare / redirects to Home', (tester) async {
@@ -79,10 +95,10 @@ void main() {
     await tester.tap(add, warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(path(router), Routes.add);
-    await tester.tap(find.text('Close'));
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     // One pop returns to Home; a stacked second sheet would still be open.
-    expect(find.text('Show alert'), findsNothing);
+    expect(find.text('Enter an amount'), findsNothing);
     expect(path(router), Routes.home);
   });
 
@@ -93,7 +109,7 @@ void main() {
     await tester.tap(_tab('Activity'), warnIfMissed: false);
     await tester.pumpAndSettle();
     expect(path(router), Routes.add);
-    expect(find.text('Show alert'), findsOneWidget);
+    expect(find.text('Enter an amount'), findsOneWidget);
   });
 
   testWidgets('re-tapping the current tab pops to its root', (tester) async {

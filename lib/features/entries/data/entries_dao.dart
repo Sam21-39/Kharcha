@@ -23,6 +23,9 @@ class EntriesDao {
         .watch();
   }
 
+  /// Every live row, newest first.
+  Stream<List<EntryRow>> watchAll() => (_live()..orderBy(_newestFirst)).watch();
+
   /// One live row.
   Stream<EntryRow?> watchById(String id) =>
       (_live()..where((e) => e.id.equals(id))).watchSingleOrNull();

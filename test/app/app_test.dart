@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kharcha/app/app.dart';
 import 'package:kharcha/core/design/tokens.g.dart';
+import 'package:kharcha/core/toast/toast_cubit.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -15,7 +16,7 @@ void main() {
         routes: [GoRoute(path: '/', builder: (_, _) => const Text('bare'))],
       );
       addTearDown(router.dispose);
-      await tester.pumpWidget(App(router: router));
+      await tester.pumpWidget(App(router: router, toasts: ToastCubit()));
       await tester.pumpAndSettle();
       final style = DefaultTextStyle.of(tester.element(find.text('bare')))
           .style;

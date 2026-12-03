@@ -56,6 +56,10 @@ class EntriesRepositoryImpl implements EntriesRepository {
       .map((rows) => rows.map(entryFromRow).toList());
 
   @override
+  Stream<List<Entry>> watchAll() =>
+      _dao.watchAll().map((rows) => rows.map(entryFromRow).toList());
+
+  @override
   Stream<List<Entry>> watchDay(DateTime day) {
     final d = dateOnly(day);
     return _dao

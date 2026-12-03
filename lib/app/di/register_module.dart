@@ -1,10 +1,53 @@
 import 'package:clock/clock.dart';
 import 'package:injectable/injectable.dart';
+import 'package:kharcha/core/database/app_database.dart';
+import 'package:kharcha/core/database/key_store.dart';
+import 'package:kharcha/core/database/synced_writer.dart';
+import 'package:kharcha/core/ids/id_generator.dart';
+import 'package:kharcha/features/categories/data/categories_dao.dart';
+import 'package:kharcha/features/categories/data/categories_repository_impl.dart';
+import 'package:kharcha/features/categories/domain/categories_repository.dart';
+import 'package:kharcha/features/entries/data/entries_dao.dart';
+import 'package:kharcha/features/entries/data/entries_repository_impl.dart';
+import 'package:kharcha/features/entries/domain/entries_repository.dart';
+import 'package:kharcha/features/household/data/profile_dao.dart';
+import 'package:kharcha/features/household/data/profile_repository_impl.dart';
+import 'package:kharcha/features/household/domain/profile_repository.dart';
 
-/// Third-party objects the container cannot build itself.
+/// Objects the container cannot build itself. [AppDatabase] is not here: it
+/// opens asynchronously, so `bootstrap` registers it before first use.
 @module
 abstract class RegisterModule {
   /// System clock: the only source of "now" in the app, so tests can fake time.
   @lazySingleton
   Clock get clock => const Clock();
+
+  /// The database key in the Keychain.
+  @lazySingleton
+  KeyStore get keyStore => KeyStore();
+
+  /// Entity id generator.
+  @lazySingleton
+  IdGenerator get ids => IdGenerator();
+
+  /// Row plus outbox writes in one transaction.
+  @lazySingleton
+  SyncedWriter syncedWriter(AppDatabase db) => SyncedWriter(db);
+
+  /// Entries.
+  @lazySingleton
+  EntriesRepository entriesRepository(AppDatabase db, SyncedWriter writer) =>
+      EntriesRepositoryImpl(db, EntriesDao(db), writer);
+
+  /// Categories.
+  @lazySingleton
+  CategoriesRepository categoriesRepository(
+    AppDatabase db,
+    SyncedWriter writer,
+  ) => CategoriesRepositoryImpl(db, CategoriesDao(db), writer);
+
+  /// The local profile.
+  @lazySingleton
+  ProfileRepository profileRepository(AppDatabase db, IdGenerator ids) =>
+      ProfileRepositoryImpl(ProfileDao(db), ids);
 }

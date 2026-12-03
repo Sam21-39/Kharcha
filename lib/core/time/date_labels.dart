@@ -38,3 +38,20 @@ String dayLabel(DateTime date, DateTime today) {
   if (days == 1) return 'Yesterday';
   return DateFormat(date.year == today.year ? 'd MMM' : 'd MMM y').format(date);
 }
+
+/// "Today, 3 Dec", "Yesterday, 2 Dec", otherwise "1 Dec" (year added outside
+/// [today]'s year). For list headings and date rows.
+String dayHeading(DateTime date, DateTime today) {
+  final label = dayLabel(date, today);
+  return label == 'Today' || label == 'Yesterday'
+      ? '$label, ${DateFormat('d MMM').format(date)}'
+      : label;
+}
+
+/// "3 Dec, 9:42 pm": an instant on this phone's clock, lowercase am/pm, for
+/// "Saved ..." footers.
+String savedAtLabel(DateTime at) {
+  final local = at.toLocal();
+  return '${DateFormat('d MMM, h:mm').format(local)} '
+      '${local.hour < 12 ? 'am' : 'pm'}';
+}
